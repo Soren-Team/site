@@ -20,3 +20,18 @@ export function otpType(value: string | null | undefined): OtpType | null {
 export function otpDestination(type: OtpType, next: string, newPassword: string) {
   return type === "recovery" ? newPassword : next;
 }
+
+/** The address an old confirmation link lands on. The email templates used to
+ * open `/auth/confirmar`; the route is `/auth/confirm` now, in English, and the
+ * old address keeps working by sending the token and the type across. The
+ * locale is not part of the target: the proxy puts the visitor's language back
+ * before the page loads. */
+export function confirmTarget(params: Record<string, string | string[] | undefined>): string {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (Array.isArray(value)) value.forEach((item) => query.append(key, item));
+    else if (value !== undefined) query.set(key, value);
+  }
+  const search = query.toString();
+  return search ? `/auth/confirm?${search}` : "/auth/confirm";
+}

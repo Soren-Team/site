@@ -1,16 +1,16 @@
-import { Suspense } from "react";
-import { Callback } from "@/components/organisms/auth/Callback";
+import { redirect } from "next/navigation";
+import { confirmTarget } from "@/modules/auth/otp";
 
 export const metadata = { robots: { index: false } };
 
-/** O endereço que os modelos de e-mail do Supabase abrem
- * (`/auth/confirmar?token_hash=…&type=…`). Sem o idioma no endereço: o proxy
- * põe o da pessoa antes de a página carregar. Faz o mesmo que o callback, com o
- * mesmo componente, para não haver dois jeitos de entrar. */
-export default function ConfirmPage() {
-  return (
-    <main className="flex flex-1 flex-col">
-      <Suspense><Callback /></Suspense>
-    </main>
-  );
+/** The old address of the confirmation page, kept because the email templates
+ * in the Supabase panel still open it. It forwards the token, the type and the
+ * rest of the query to `/auth/confirm`, so a link already sent keeps working
+ * while the templates move. */
+export default async function LegacyConfirmPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  redirect(confirmTarget(await searchParams));
 }
