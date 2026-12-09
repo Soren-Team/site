@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
-import { SUPABASE_KEY } from "@/modules/supabase/config";
-import { MODS_API } from "./config";
+import { supabaseEnv } from "@/modules/supabase/config";
+import { modsApi } from "./config";
 import { readPages, type ModPage } from "./pages";
 import { readCatalog, type Catalog } from "./rules";
 
@@ -10,8 +10,10 @@ import { readCatalog, type Catalog } from "./rules";
 const REVALIDATE = 300;
 
 async function fetchCatalog(route: string): Promise<Catalog | null> {
-  const response = await fetch(`${MODS_API}/${route}`, {
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+  const env = supabaseEnv();
+  if (!env) return null;
+  const response = await fetch(`${modsApi()}/${route}`, {
+    headers: { apikey: env.key, Authorization: `Bearer ${env.key}` },
     next: { revalidate: REVALIDATE, tags: ["mods"] },
   });
   if (!response.ok) return null;
@@ -34,8 +36,10 @@ export const modCatalog = cache(async (): Promise<Catalog | null> => {
  * formato que o site não conhece, nulo: o catálogo mostra só o resumo. */
 export const modPages = cache(async (): Promise<Record<string, ModPage> | null> => {
   try {
-    const response = await fetch(`${MODS_API}/pages`, {
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+    const env = supabaseEnv();
+    if (!env) return null;
+    const response = await fetch(`${modsApi()}/pages`, {
+      headers: { apikey: env.key, Authorization: `Bearer ${env.key}` },
       next: { revalidate: REVALIDATE, tags: ["mods"] },
     });
     if (!response.ok) return null;

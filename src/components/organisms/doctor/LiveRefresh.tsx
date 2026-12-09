@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient, type RealtimeChannel, type SupabaseClient } from "@supabase/supabase-js";
-import { SUPABASE_KEY, SUPABASE_URL } from "@/modules/supabase/config";
+import { requireSupabaseEnv } from "@/modules/supabase/config";
 
 /** Intervalo mínimo entre duas releituras: uma Organização movimentada muda Incidentes a cada
  * segundo, e cada releitura refaz as leituras da página. */
@@ -69,7 +69,8 @@ export function LiveRefresh({ tenantId, tables, fallbackSeconds = 60, everySecon
       const first = await accessToken();
       if (stopped) return;
       if (!first) { poll(); return; }
-      client = createClient(SUPABASE_URL, SUPABASE_KEY, { accessToken });
+      const { url, key } = requireSupabaseEnv();
+      client = createClient(url, key, { accessToken });
       // O cliente define o token do Realtime em segundo plano; o canal só entra depois dele, ou
       // entraria sem o RLS de quem está vendo.
       await client.realtime.setAuth();

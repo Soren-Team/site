@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
-import { SUPABASE_KEY } from "@/modules/supabase/config";
-import { RELEASES_API } from "./config";
+import { supabaseEnv } from "@/modules/supabase/config";
+import { releasesApi } from "./config";
 import type { Release } from "./assets";
 import type { ChangeRelease, Manual } from "./content";
 
@@ -11,8 +11,10 @@ const REVALIDATE = 300;
 
 async function read<T>(path: string): Promise<T | null> {
   try {
-    const response = await fetch(`${RELEASES_API}${path}`, {
-      headers: { apikey: SUPABASE_KEY },
+    const env = supabaseEnv();
+    if (!env) return null;
+    const response = await fetch(`${releasesApi()}${path}`, {
+      headers: { apikey: env.key },
       next: { revalidate: REVALIDATE, tags: ["releases"] },
     });
     if (!response.ok) return null;

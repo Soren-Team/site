@@ -3,14 +3,15 @@ import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { auth } from "@/auth";
 import { decodeClaims } from "@/modules/auth/session";
-import { SUPABASE_KEY, SUPABASE_URL } from "@/modules/supabase/config";
+import { requireSupabaseEnv } from "@/modules/supabase/config";
 
 /** O Supabase com o token de quem entrou, um por requisição (`cache`): todas as leituras da
  * página usam o mesmo cliente. `tenant`: a Organização ativa do JWT, se houver. */
 const reader = cache(async () => {
   const session = await auth();
   if (!session?.accessToken) return null;
-  const client = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  const { url, key } = requireSupabaseEnv();
+  const client = createClient(url, key, {
     global: { headers: { Authorization: `Bearer ${session.accessToken}` } },
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
