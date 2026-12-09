@@ -27,10 +27,37 @@ export const statusKey = (status: string) => keyOf(STATUSES, "site.doctor.status
 export const environmentKey = (environment: string) => keyOf(ENVIRONMENTS, "site.doctor.env", environment);
 export const categoryKey = (category: string) => keyOf(CATEGORIES, "site.doctor.category", category);
 
-/** A cor do selo pela Severidade; o texto sempre acompanha. */
-export function severityVariant(severity: string): "destructive" | "warning" | "secondary" {
-  if (severity === "critical" || severity === "high") return "destructive";
-  return severity === "medium" ? "warning" : "secondary";
+/** A cor do selo pela Severidade; o texto sempre acompanha. Cada grau tem a sua
+ * cor (`--sev-*`): crítico e alto não podem sair iguais, senão o selo só diz
+ * "grave" nos dois e o gestor não sabe o que atacar primeiro. */
+export type SeverityVariant = "sev-critical" | "sev-high" | "sev-medium" | "sev-low";
+
+const SEVERITY_VARIANT: Record<string, SeverityVariant> = {
+  critical: "sev-critical",
+  high: "sev-high",
+  medium: "sev-medium",
+  low: "sev-low",
+};
+
+/** A Severidade do selo; um valor que o site ainda não conhece fica em cinza. */
+export function severityVariant(severity: string): SeverityVariant | "secondary" {
+  return SEVERITY_VARIANT[severity] ?? "secondary";
+}
+
+/** A cor do selo pelo status do Incidente (`--status-*`). Aberto e em análise
+ * pesam mais que resolvido e descartado. */
+export type StatusVariant = "status-open" | "status-investigating" | "status-resolved" | "status-dismissed";
+
+const STATUS_VARIANT: Record<string, StatusVariant> = {
+  open: "status-open",
+  investigating: "status-investigating",
+  resolved: "status-resolved",
+  dismissed: "status-dismissed",
+};
+
+/** O status do selo; um valor desconhecido fica em cinza. */
+export function statusVariant(status: string): StatusVariant | "secondary" {
+  return STATUS_VARIANT[status] ?? "secondary";
 }
 
 export function incidentCode(number: number): string {
