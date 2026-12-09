@@ -4,15 +4,28 @@ import type { Key } from "@/modules/i18n";
  * revisão, as etapas que vão rodar, o motivo de um pedido híbrido ter rodado sem IA e as
  * diferenças entre versões. O texto sai pelo `t()` de quem desenha. */
 
-type Variant = "success" | "warning" | "destructive" | "secondary" | "outline";
+type Variant =
+  | "success"
+  | "warning"
+  | "destructive"
+  | "secondary"
+  | "outline"
+  | "diag-queued"
+  | "diag-running"
+  | "diag-published"
+  | "diag-inconclusive"
+  | "diag-failed-llm"
+  | "diag-failed";
 
+/** O status do Diagnóstico fala pelos tokens `--diag-*` (#132). Inconclusivo é
+ * âmbar: é resposta válida, e o vermelho fica para o que falhou de verdade. */
 const STATUS_VARIANT: Record<string, Variant> = {
-  queued: "outline",
-  running: "outline",
-  published: "success",
-  inconclusive: "secondary",
-  failed_llm: "warning",
-  failed: "destructive",
+  queued: "diag-queued",
+  running: "diag-running",
+  published: "diag-published",
+  inconclusive: "diag-inconclusive",
+  failed_llm: "diag-failed-llm",
+  failed: "diag-failed",
 };
 
 const VERDICT_VARIANT: Record<string, Variant> = { corrected: "secondary", accepted: "success", rejected: "destructive" };

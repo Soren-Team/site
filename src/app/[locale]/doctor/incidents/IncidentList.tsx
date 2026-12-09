@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Schemas } from "@/modules/doctor/api";
-import { ageParts, environmentKey, incidentCode, severityKey, severityVariant, statusKey } from "@/modules/doctor/labels";
+import { ageParts, environmentKey, incidentCode, severityKey, severityVariant, statusKey, statusVariant } from "@/modules/doctor/labels";
 import { useHref, useLocale, useT } from "@/modules/i18n";
 import { findIncidents, type IncidentFilters } from "./actions";
 
@@ -81,7 +81,7 @@ function IncidentCard({ item }: { item: IncidentSummary }) {
       <span className="text-sm font-medium break-words">{item.title}</span>
       <span className="flex flex-wrap gap-1.5">
         <Badge variant="outline" mono>{item.category} · {item.rule_code}</Badge>
-        <Badge variant="secondary">{status ? t(status) : item.status}</Badge>
+        <Badge variant={statusVariant(item.status)}>{status ? t(status) : item.status}</Badge>
       </span>
       <span className="text-xs text-muted-foreground">
         {item.integration_name} · {environment ? t(environment) : item.environment} · {t("site.doctor.dashboard.executionCount", { count: item.execution_count })}

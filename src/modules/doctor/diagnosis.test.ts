@@ -33,11 +33,21 @@ describe("Diagnóstico", () => {
   it("sem revisão, o publicado que pede revisão humana avisa; o resto mostra o status", () => {
     expect(diagnosisBadge({ ...base, requires_human_review: true }))
       .toEqual({ key: "site.doctor.diagnosis.needsReview", variant: "warning" });
-    expect(diagnosisBadge(base)).toEqual({ key: "site.doctor.diagnosis.status.published", variant: "success" });
-    expect(diagnosisBadge({ ...base, status: "failed_llm" })).toEqual({ key: "site.doctor.diagnosis.status.failed_llm", variant: "warning" });
+    expect(diagnosisBadge(base)).toEqual({ key: "site.doctor.diagnosis.status.published", variant: "diag-published" });
+    expect(diagnosisBadge({ ...base, status: "failed_llm" })).toEqual({ key: "site.doctor.diagnosis.status.failed_llm", variant: "diag-failed-llm" });
     // Revisão de uma versão que falhou não muda o selo (o banco nem a aceita).
     expect(diagnosisBadge({ ...base, status: "failed", feedback: [{ verdict: "accepted" }] }))
-      .toEqual({ key: "site.doctor.diagnosis.status.failed", variant: "destructive" });
+      .toEqual({ key: "site.doctor.diagnosis.status.failed", variant: "diag-failed" });
+  });
+
+  it("o inconclusivo é âmbar, e não o cinza do que ainda não rodou", () => {
+    const inconclusive = diagnosisBadge({ ...base, status: "inconclusive" });
+    const queued = diagnosisBadge({ ...base, status: "queued" });
+    expect(inconclusive.variant).toBe("diag-inconclusive");
+    expect(inconclusive.variant).not.toBe(queued.variant);
+    expect(inconclusive.variant).not.toBe("diag-failed");
+    expect(queued.variant).toBe("diag-queued");
+    expect(diagnosisBadge({ ...base, status: "running" }).variant).toBe("diag-running");
   });
 
   it("as etapas são só as que vão rodar: sem IA não há Base nem LLM", () => {

@@ -9,7 +9,7 @@ import { readIncident } from "@/modules/doctor/details";
 import { ticketProviders } from "@/modules/doctor/reports";
 import { comparedWith, isActive, reviewable, shownVersion } from "@/modules/doctor/diagnosis";
 import {
-  durationText, environmentKey, isOperator, utcDateTime, executionStatusKey, executionTitle, incidentCode, severityKey, severityVariant, statusKey,
+  durationText, environmentKey, isOperator, utcDateTime, executionStatusKey, executionTitle, incidentCode, severityKey, severityVariant, statusKey, statusVariant,
 } from "@/modules/doctor/labels";
 import type { Key } from "@/modules/i18n";
 import { getT } from "@/modules/i18n/server";
@@ -86,7 +86,7 @@ export default async function IncidentPage({ params, searchParams }: PageProps<"
           <div className="grid gap-2">
             <div className="flex flex-wrap gap-1.5">
               <Badge variant={severityVariant(incident.severity)}>{label(severityKey(incident.severity), incident.severity)}</Badge>
-              <Badge variant="secondary">{label(statusKey(incident.status), incident.status)}</Badge>
+              <Badge variant={statusVariant(incident.status)}>{label(statusKey(incident.status), incident.status)}</Badge>
               <Badge variant="outline">{incident.integration_name} · {label(environmentKey(incident.environment), incident.environment)}</Badge>
             </div>
             <PageHeading title={`${incidentCode(incident.number)} · ${incident.title}`} />
