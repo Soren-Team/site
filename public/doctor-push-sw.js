@@ -16,6 +16,10 @@ self.addEventListener("push", (event) => {
       body: typeof data.body === "string" ? data.body : "",
       tag: url,
       data: { url },
+      // O ícone do Soren na notificação. O `badge` é a marca branca sobre
+      // transparente: no Android o sistema pinta com a cor dele.
+      icon: "/icons/icon-192.png",
+      badge: "/icons/badge-96.png",
     }),
   );
 });

@@ -28,4 +28,10 @@ describe("brand", () => {
   it("keeps the mark on the signature colour of the light theme", () => {
     expect(BRAND.accent).toBe(lightToken("accent"));
   });
+
+  it("writes the card of the link with the text colours of the light theme", () => {
+    expect(BRAND.foreground).toBe(lightToken("foreground"));
+    expect(BRAND.muted).toBe(lightToken("muted-foreground"));
+    expect(BRAND.onAccent).toBe(lightToken("accent-foreground"));
+  });
 });
