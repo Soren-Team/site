@@ -1,7 +1,7 @@
 "use client";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { SUPABASE_KEY, SUPABASE_URL } from "./config";
+import { requireSupabaseEnv } from "./config";
 
 let client: SupabaseClient | null = null;
 
@@ -11,7 +11,8 @@ let client: SupabaseClient | null = null;
  * verificador guardado aqui. Assim que a sessão passa para o NextAuth, o
  * navegador esquece os tokens (`forgetBrowserSession`). */
 export function browserSupabase() {
-  client ??= createClient(SUPABASE_URL, SUPABASE_KEY, {
+  const { url, key } = requireSupabaseEnv();
+  client ??= createClient(url, key, {
     auth: { flowType: "pkce", persistSession: true, autoRefreshToken: false, detectSessionInUrl: false },
   });
   return client;

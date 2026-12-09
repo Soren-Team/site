@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { SUPABASE_KEY, SUPABASE_URL } from "@/modules/supabase/config";
+import { requireSupabaseEnv } from "@/modules/supabase/config";
 import { en } from "./messages/en";
 import { BUILT_IN, FALLBACK, render } from "./render";
 import type { Key, Locale, LocaleOption, Messages, Params } from "./types";
@@ -14,8 +14,9 @@ const PAGE = 1000;
 const MAX_PAGES = 20;
 
 async function rest<T>(path: string): Promise<T> {
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+  const { url, key } = requireSupabaseEnv();
+  const response = await fetch(`${url}/rest/v1/${path}`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
     next: { revalidate: REVALIDATE, tags: ["translations"] },
   });
   if (!response.ok) throw new Error(`supabase ${path}: ${response.status}`);

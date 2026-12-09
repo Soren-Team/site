@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { LOCALE_COOKIE, looksLikeLocale, pickLocale } from "@/modules/i18n/render";
-import { SUPABASE_KEY, SUPABASE_URL } from "@/modules/supabase/config";
+import { supabaseEnv } from "@/modules/supabase/config";
 
 /** Os idiomas da tabela `locales`, relidos a cada dez minutos. */
 const TTL = 10 * 60 * 1000;
@@ -10,7 +10,9 @@ let cached: { at: number; ids: string[] } | null = null;
 async function localeIds() {
   if (cached && Date.now() - cached.at < TTL) return cached.ids;
   try {
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/locales?select=id`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
+    const env = supabaseEnv();
+    if (!env) throw new Error("supabase is not configured");
+    const response = await fetch(`${env.url}/rest/v1/locales?select=id`, { headers: { apikey: env.key, Authorization: `Bearer ${env.key}` } });
     if (!response.ok) throw new Error(String(response.status));
     const ids = ((await response.json()) as { id: string }[]).map((row) => row.id);
     cached = { at: Date.now(), ids: ids.length ? ids : ["en"] };

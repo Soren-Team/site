@@ -1,5 +1,5 @@
 import "server-only";
-import { SUPABASE_KEY, SUPABASE_URL } from "@/modules/supabase/config";
+import { requireSupabaseEnv } from "@/modules/supabase/config";
 import { isFeature, type FeatureKey } from "./catalog";
 
 export interface PublicPlan {
@@ -23,9 +23,10 @@ type Row = Omit<PublicPlan, "features"> & { features: { key: string; core: boole
  * ou sem a RPC (banco antes da migração), nulo. */
 export async function publicPlans(country?: string | null, currency?: string | null): Promise<PublicPlan[] | null> {
   try {
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/public_plans`, {
+    const { url, key } = requireSupabaseEnv();
+    const response = await fetch(`${url}/rest/v1/rpc/public_plans`, {
       method: "POST",
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({ country: country || null, wanted: currency || null }),
       next: { revalidate: 300, tags: ["plans"] },
     });

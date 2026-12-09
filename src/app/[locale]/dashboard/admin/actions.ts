@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { Text } from "@/modules/i18n/types";
 import { adminFailure, extraPricesPayload, featuresPayload, type Plan } from "@/modules/plans/catalog";
 import { auth } from "@/auth";
-import { SUPABASE_KEY, SUPABASE_URL } from "@/modules/supabase/config";
+import { requireSupabaseEnv } from "@/modules/supabase/config";
 import { userSupabase } from "@/modules/supabase/server";
 import type { ModelPrice } from "@/modules/usage";
 
@@ -35,9 +35,10 @@ async function billing(body: Record<string, unknown>): Promise<{ ok: true } | { 
   const session = await auth();
   if (!session?.accessToken) return { ok: false, error: { key: "admin.forbidden" } };
   try {
-    const response = await fetch(`${SUPABASE_URL}/functions/v1/billing`, {
+    const { url, key } = requireSupabaseEnv();
+    const response = await fetch(`${url}/functions/v1/billing`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${session.accessToken}`, apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${session.accessToken}`, apikey: key, "Content-Type": "application/json" },
       body: JSON.stringify(body),
       cache: "no-store",
     });

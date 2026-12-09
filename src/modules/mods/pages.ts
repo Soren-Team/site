@@ -1,4 +1,4 @@
-import { MODS_API } from "./config";
+import { modsApi } from "./config";
 import { modText, pointsOf, type Catalog, type ModManifest } from "./rules";
 
 /** A página de cada mod no site, como o repositório de mods a publica
@@ -82,7 +82,7 @@ export function readPages(value: unknown): Record<string, ModPage> | null {
 export function imageUrl(id: string, picture: PageImage, locale: string): string {
   const language = locale.split("-")[0];
   const shown = picture.locales.includes(locale) ? locale : picture.locales.find((known) => known.split("-")[0] === language) ?? (picture.locales.includes("en") ? "en" : picture.locales[0]);
-  return `${MODS_API}/media/${encodeURIComponent(id)}/${picture.name}.${shown}.webp${picture.v ? `?v=${picture.v}` : ""}`;
+  return `${modsApi()}/media/${encodeURIComponent(id)}/${picture.name}.${shown}.webp${picture.v ? `?v=${picture.v}` : ""}`;
 }
 
 /** O que o mod é, numa palavra: o primeiro ponto que ele usa. É a categoria
