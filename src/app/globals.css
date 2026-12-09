@@ -46,12 +46,12 @@
   /* estados: o texto e o ícone carregam a cor; o fundo é a mesma cor, rala */
   --destructive: #b3261e;
   --destructive-foreground: #ffffff;
-  --success: #1f7a45;
+  --success: #1c7040;
   --warning: #9e4708;
-  --info: #3a6b8f;
+  --info: #376684;
 
   /* a severidade do Incidente (low|medium|high|critical) */
-  --sev-low: #3a6b8f;
+  --sev-low: #376684;
   --sev-medium: #7d5f00;
   --sev-high: #9e4708;
   --sev-critical: #b3261e;
@@ -59,22 +59,22 @@
   /* o status do Incidente (open|investigating|resolved|dismissed) */
   --status-open: #b3261e;
   --status-investigating: #9e4708;
-  --status-resolved: #1f7a45;
-  --status-dismissed: #5b6672;
+  --status-resolved: #1c7040;
+  --status-dismissed: #586370;
 
   /* o status do Diagnóstico: inconclusivo é resposta válida, então é âmbar e
      não vermelho (que fica para o que falhou de verdade) */
-  --diag-queued: #5b6672;
+  --diag-queued: #586370;
   --diag-running: #0f4fc4;
-  --diag-published: #1f7a45;
+  --diag-published: #1c7040;
   --diag-inconclusive: #7d5f00;
   --diag-failed-llm: #9e4708;
   --diag-failed: #b3261e;
 
   /* a Confiança do Diagnóstico, em três faixas */
-  --confidence-high: #1f7a45;
+  --confidence-high: #1c7040;
   --confidence-medium: #7d5f00;
-  --confidence-low: #5b6672;
+  --confidence-low: #586370;
 
   /* a lateral */
   --sidebar: #eaf0f6;
@@ -109,7 +109,7 @@
   /* as cores do código na resposta: as mesmas famílias, mais fundas para ler
      sobre o fundo do bloco */
   --code-keyword: #7a43b8;
-  --code-string: #1f7a45;
+  --code-string: #1c7040;
   --code-number: #9e4708;
   --code-type: #0f4fc4;
   --code-fn: #02796f;

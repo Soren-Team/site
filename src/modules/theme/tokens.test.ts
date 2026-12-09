@@ -59,6 +59,14 @@ export function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/** A cor que sobra ao pintar `fg` com opacidade `alpha` sobre `bg`, do jeito que
+ * o selo faz com `bg-<token>/10`: é essa a superfície que o texto realmente vê. */
+function tint(fg: string, bg: string, alpha: number): string {
+  const [f, b] = [rgb(fg), rgb(bg)];
+  const channel = (at: number) => Math.round(f[at] * alpha + b[at] * (1 - alpha));
+  return `#${[0, 1, 2].map((at) => channel(at).toString(16).padStart(2, "0")).join("")}`;
+}
+
 /** O matiz em graus, para distinguir âmbar de vermelho e de cinza. */
 function hue(hex: string): number | null {
   const [r, g, b] = rgb(hex).map((c) => c / 255);
@@ -71,6 +79,13 @@ function hue(hex: string): number | null {
 }
 
 const SURFACES = ["card", "background", "secondary"] as const;
+
+/** Os tokens que viram selo: os 4 de severidade, os 4 de status e os 6 do Diagnóstico. */
+const BADGES = [
+  "sev-critical", "sev-high", "sev-medium", "sev-low",
+  "status-open", "status-investigating", "status-resolved", "status-dismissed",
+  "diag-queued", "diag-running", "diag-published", "diag-inconclusive", "diag-failed-llm", "diag-failed",
+];
 
 describe.each(Object.keys(themes) as (keyof typeof themes)[])("identidade no tema %s", (theme) => {
   it("dá uma cor a cada grau de severidade, e crítico não é igual a alto", () => {
@@ -85,7 +100,7 @@ describe.each(Object.keys(themes) as (keyof typeof themes)[])("identidade no tem
   });
 
   it("dá uma cor a cada status do Diagnóstico", () => {
-    const colors = ["diag-queued", "diag-running", "diag-published", "diag-inconclusive", "diag-failed-llm", "diag-failed"].map((name) => token(theme, name));
+    const colors = BADGES.slice(8).map((name) => token(theme, name));
     expect(new Set(colors).size).toBe(6);
   });
 
@@ -100,16 +115,24 @@ describe.each(Object.keys(themes) as (keyof typeof themes)[])("identidade no tem
     expect(angle!).toBeLessThan(70);
   });
 
-  it("mantém texto legível (4,5:1) em toda superfície, inclusive no selo", () => {
-    const texts = [
-      "foreground", "muted-foreground", "sev-critical", "sev-high", "sev-medium", "sev-low",
-      "status-open", "status-investigating", "status-resolved", "status-dismissed",
-      "diag-queued", "diag-running", "diag-published", "diag-inconclusive", "diag-failed-llm", "diag-failed",
-    ];
+  it("mantém texto legível (4,5:1) em toda superfície", () => {
+    const texts = ["foreground", "muted-foreground", ...BADGES];
     for (const name of texts) {
       for (const surface of SURFACES) {
         const ratio = contrast(token(theme, name), token(theme, surface));
         expect(ratio, `--${name} sobre --${surface} (${theme})`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it("mantém o texto do selo legível sobre a própria tinta (4,5:1)", () => {
+    // O selo pinta o fundo com a própria cor a 10%; medir só contra o cartão
+    // esconde o pior caso, que é a tinta sobre o fundo da página.
+    for (const name of BADGES) {
+      const color = token(theme, name);
+      for (const surface of SURFACES) {
+        const ratio = contrast(color, tint(color, token(theme, surface), 0.1));
+        expect(ratio, `--${name} sobre a tinta dele em --${surface} (${theme})`).toBeGreaterThanOrEqual(4.5);
       }
     }
   });
