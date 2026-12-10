@@ -46,13 +46,22 @@ npm run dev
 
 `npm run typecheck`, `npm test` e `npm run build` são o que o CI roda.
 
+## Railway
+
+The site runs on Railway, and only the site: the API, the workers and the queue
+run on a Dokploy VPS. The service definition, the variables and the publishing
+steps are in [`docs/operations/railway-site.md`](docs/operations/railway-site.md).
+The health check is `GET /api/health`, which answers 200 and is not translated.
+
 ## Publicar
 
-O site precisa de um servidor Node (Vercel, ou `npm run build && npm start`):
-o NextAuth e a Administração rodam no servidor, então não há exportação
-estática. Variáveis: `AUTH_SECRET` (obrigatória), `AUTH_URL` fora da Vercel e,
-se mudar de projeto, `NEXT_PUBLIC_SUPABASE_URL` /
-`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+The site runs on Railway as a Node server: NextAuth and the Administration need
+routes on the server, so there is no static export. The service definition, the
+variables and the steps to publish are in
+[`docs/operations/railway-site.md`](docs/operations/railway-site.md). It needs at
+least `AUTH_SECRET`, `SOREN_API_URL` (the API running on the Dokploy VPS) and the
+two `NEXT_PUBLIC_SUPABASE_*` variables; locally, `npm run build && npm start`
+does the same.
 
 O provedor git das organizações (aba **Repositórios**) usa um app do próprio
 site em cada provedor, com o retorno em `https://<domínio>/api/git/callback`
