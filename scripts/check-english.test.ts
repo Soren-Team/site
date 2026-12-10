@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   declaredName,
+  declaredObject,
+  ptWords,
   looksPortuguese,
   looksPortugueseName,
   looksPortuguesePath,
@@ -86,5 +88,59 @@ describe("check-english", () => {
   it("says nothing about identifiers that are data, only about declarations", () => {
     expect(looksPortuguese("const planoDeContas = [];", ".ts")).toBe(false);
     expect(declaredName("const planoDeContas = [];")).toBe("planoDeContas");
+  });
+
+  // The member kept the seeded translations in the database, so a migration's
+  // literals are data. Its comments are still code, and a Portuguese one fails.
+  it("lets a seeded translation in a migration pass, and still fails its comment", () => {
+    const row = `    ('pt-BR', 'site.doctor.name', 'Orquestração de integrações'),`; // english-ok
+    expect(looksPortuguese(row, ".sql", true)).toBe(false);
+    expect(looksPortuguese("-- isto aqui está em português de propósito", ".sql", true)).toBe(true); // english-ok
+    expect(looksPortuguese("create table soren.incidents (id uuid)", ".sql", true)).toBe(false);
+  });
+
+  // Rewriting an old Portuguese comment, a rename for instance, is not new
+  // Portuguese. The gate compares the words with the ones it replaced.
+  it("tells a rewritten Portuguese line from a new one", () => {
+    const old = "// Leitura direta da função do schema `doctor_read`, com o RLS."; // english-ok
+    const renamed = "// Leitura direta da função do schema `soren_read`, com o RLS."; // english-ok
+    const fresh = "// Agora a tela também mostra o tempo de espera das integrações."; // english-ok
+    const was = ptWords(old, ".ts");
+    expect([...ptWords(renamed, ".ts")].every((word) => was.has(word))).toBe(true);
+    expect([...ptWords(fresh, ".ts")].every((word) => was.has(word))).toBe(false);
+  });
+
+  // A comment after a literal is still a comment: blanking the literals before
+  // looking for `--` keeps both the comment and the literal that holds a dash.
+  it("reads a SQL comment that follows a literal or a quoted name", () => {
+    const afterLiteral = "insert into t values ('x'); -- isto aqui em português"; // english-ok
+    const afterName = 'select "coluna"; -- nota em português'; // english-ok
+    expect(looksPortuguese(afterLiteral, ".sql", true)).toBe(true);
+    expect(looksPortuguese(afterName, ".sql", true)).toBe(true);
+    expect(looksPortuguese("insert into t values ('a--b');", ".sql", true)).toBe(false);
+    // A dash inside a literal is data, not the start of a comment.
+    expect(looksPortuguese("insert into t values ('a-- isto é dado');", ".sql", true)).toBe(false); // english-ok
+  });
+
+  // DDL names are code, so they follow the same rule as a Python function name.
+  it("checks the name an object statement declares", () => {
+    expect(declaredObject("create table soren.relatorios (id uuid)")).toBe("soren.relatorios");
+    expect(declaredObject("create or replace view soren_read.relatorios as select 1")).toBe("soren_read.relatorios");
+    expect(declaredObject("create index concurrently if not exists idx_relatorios on soren.x (id)")).toBe("idx_relatorios");
+    expect(declaredObject("create table if not exists soren.incidents (id uuid)")).toBe("soren.incidents");
+    expect(declaredObject("alter table soren.incidents add column id uuid")).toBeNull();
+    expect(declaredObject("execute 'create table soren.relatorios (id uuid)'")).toBeNull();
+    expect(declaredObject('create policy "relatorios_select" on soren.reports for select using (true)')).toBe("relatorios_select");
+    expect(declaredObject("alter table soren.x rename to relatorios")).toBe("relatorios");
+    expect(declaredObject("-- rename to relatorios")).toBeNull();
+    expect(looksPortugueseName("soren.relatorios")).toBe(true);
+    expect(looksPortugueseName("soren.incidents")).toBe(false);
+  });
+
+  // A host name used to fail an English line, because it holds a stop word.
+  it("does not read a host name as Portuguese words", () => {
+    expect(looksPortuguese("Set the key in the supabase.com dashboard.", ".md")).toBe(false);
+    expect(looksPortuguese("-- see https://supabase.com/dashboard for the key", ".sql")).toBe(false);
+    expect(looksPortuguese("alter publication supabase_realtime add table soren.incidents;", ".sql")).toBe(false);
   });
 });
