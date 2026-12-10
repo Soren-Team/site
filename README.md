@@ -46,6 +46,13 @@ npm run dev
 
 `npm run typecheck`, `npm test` e `npm run build` são o que o CI roda.
 
+## Railway
+
+The site runs on Railway, and only the site: the API, the workers and the queue
+run on a Dokploy VPS. The service definition, the variables and the publishing
+steps are in [`docs/operations/railway-site.md`](docs/operations/railway-site.md).
+The health check is `GET /api/health`, which answers 200 and is not translated.
+
 ## Publicar
 
 O site precisa de um servidor Node (Vercel, ou `npm run build && npm start`):
