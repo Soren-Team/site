@@ -2,7 +2,7 @@ import "server-only";
 import { doctorGet, doctorList, type Schemas } from "./api";
 import { doctorRead, readOr } from "./read";
 
-/** As telas de gestão do Doctor numa chamada ao Supabase cada (`doctor_read`, ADR-0026 do
+/** As telas de gestão do Doctor numa chamada ao Supabase cada (`soren_read`, ADR-0026 do
  * jayv-doctor); sem a leitura direta, as mesmas rotas da API. `null`: nenhum dos dois respondeu. */
 
 type Members = { members: Schemas["Member"][]; invitations: Schemas["Invitation"][] };

@@ -14,7 +14,7 @@ export async function findExecutions(filters: ExecutionFilters, since: string, q
   const start = Number.isNaN(Date.parse(since)) ? new Date() : new Date(since);
   const search = toExecutionSearch(safe, start);
   const term = typeof q === "string" ? q.trim() || null : null;
-  // Sem termo, direto no Supabase (`doctor_read.executions`, ADR-0026 do jayv-doctor). A busca por
+  // Sem termo, direto no Supabase (`soren_read.executions`, ADR-0026 do jayv-doctor). A busca por
   // texto precisa do HMAC da Referência de negócio, que só a API tem. O cursor é o mesmo nos dois.
   const after = readCursor(cursor);
   if (!term && (cursor === null || after !== null)) {

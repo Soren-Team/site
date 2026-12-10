@@ -75,9 +75,9 @@ export function LiveRefresh({ tenantId, tables, fallbackSeconds = 60, everySecon
       // entraria sem o RLS de quem está vendo.
       await client.realtime.setAuth();
       if (stopped) { void client.removeAllChannels(); return; }
-      channel = client.channel(`doctor:${tenantId}:${key}`);
+      channel = client.channel(`soren:${tenantId}:${key}`);
       for (const table of tables) {
-        channel.on("postgres_changes", { event: "*", schema: "doctor", table, filter: `tenant_id=eq.${tenantId}` }, refresh);
+        channel.on("postgres_changes", { event: "*", schema: "soren", table, filter: `tenant_id=eq.${tenantId}` }, refresh);
       }
       channel.subscribe((status) => {
         if (stopped) return;

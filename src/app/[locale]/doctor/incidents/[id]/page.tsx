@@ -45,7 +45,7 @@ export default async function IncidentPage({ params, searchParams }: PageProps<"
   // A conexão com o ITSM só importa para quem abre chamado.
   const operator = isOperator(access.me.active_role);
   const wanted = typeof query.version === "string" ? query.version : undefined;
-  // Numa chamada ao Supabase (`doctor_read.incident`); sem ela, pelas rotas da API.
+  // Numa chamada ao Supabase (`soren_read.incident`); sem ela, pelas rotas da API.
   const { incident, comments, versions, tickets, jira, servicenow, diagnosis: read } = await readIncident(id, wanted, operator);
   if (incident === "not_found") notFound();
 
