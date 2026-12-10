@@ -38,7 +38,7 @@ export default async function ReportPage({ params, searchParams }: PageProps<"/[
   const access = await requireDoctor(locale, `/doctor/incidents/${id}/report`);
   const t = await getT(locale);
   if (!access) return <UnavailablePage locale={locale} />;
-  // Numa chamada ao Supabase (`doctor_read.incident_report`); sem ela, pela API.
+  // Numa chamada ao Supabase (`soren_read.incident_report`); sem ela, pela API.
   const { incident, reports, diagnosis: found } = await readIncidentReport(id);
   if (incident === "not_found") notFound();
   const back = <BackLink href={`/${locale}/doctor/incidents/${id}`}>{incident ? incidentCode(incident.number) : t("site.doctor.incident.title")}</BackLink>;

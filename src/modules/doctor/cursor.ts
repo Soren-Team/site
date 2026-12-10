@@ -1,6 +1,6 @@
 /** O cursor da lista de Incidentes: (last_seen_at, id) do último item, no mesmo formato do
  * `encode_cursor` da API (base64 url-safe, com preenchimento, de `[instante, id]`). Assim a
- * página seguinte sai tanto pela leitura direta (`doctor_read`, ADR-0026 do jayv-doctor) quanto
+ * página seguinte sai tanto pela leitura direta (`soren_read`, ADR-0026 do jayv-doctor) quanto
  * pela API. */
 export interface Cursor { at: string; id: string }
 

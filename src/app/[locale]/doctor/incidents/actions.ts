@@ -21,7 +21,7 @@ const KNOWN = {
 
 /** A busca vai no corpo (POST): o termo pode ser um nº de pedido e não vai para a URL nem log. */
 export async function findIncidents(filters: IncidentFilters, q: string | null, cursor: string | null): Promise<IncidentPage | null> {
-  // Sem termo de busca, direto no Supabase (`doctor_read.incidents`, ADR-0026). A busca por texto
+  // Sem termo de busca, direto no Supabase (`soren_read.incidents`, ADR-0026). A busca por texto
   // precisa do HMAC da Referência de negócio, que só a API tem. O cursor é o mesmo nos dois
   // caminhos: sem a leitura direta, a API serve a mesma página.
   const after = readCursor(cursor);

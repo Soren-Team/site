@@ -36,7 +36,7 @@ function href(locale: string, period: Period, environment: Environment | null) {
 /** O painel da Organização ativa: Execuções, taxa de erro, Incidentes abertos e MTTR do
  * período, as falhas no tempo e por categoria, e os Incidentes recentes. Período e ambiente
  * moram no endereço, para dar para compartilhar o recorte. */
-/** Direto no Supabase (`doctor_read.dashboard`, ADR-0026); sem ele, pela API. */
+/** Direto no Supabase (`soren_read.dashboard`, ADR-0026); sem ele, pela API. */
 async function loadDashboard(period: Period, environment: Environment | null): Promise<Dashboard | null> {
   const search = new URLSearchParams({ period });
   if (environment) search.set("environment", environment);

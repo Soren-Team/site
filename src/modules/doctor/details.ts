@@ -20,7 +20,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Tela 6: o Incidente, a conversa, as versões do Diagnóstico, os chamados, a conexão com o ITSM
  * (`itsm`: só para quem abre chamado) e os Diagnósticos que a página desenha, numa chamada
- * (`doctor_read.incident`, ADR-0026 do jayv-doctor). Sem a leitura direta, as mesmas rotas da API.
+ * (`soren_read.incident`, ADR-0026 do jayv-doctor). Sem a leitura direta, as mesmas rotas da API.
  * `diagnosis(id)`: o Diagnóstico já lido, ou pela API se a leitura não o trouxe. */
 export async function readIncident(id: string, wanted: string | undefined, itsm: boolean) {
   const fetched = (diagnosis: string) => doctorGet<DiagnosisDetail>(`/diagnoses/${path(diagnosis)}`);
@@ -60,7 +60,7 @@ export async function readIncident(id: string, wanted: string | undefined, itsm:
 }
 
 /** Tela 19: o Incidente, as versões, o histórico de relatórios e o Diagnóstico final mais novo
- * (`doctor_read.incident_report`); sem a leitura direta, pela API. O download (link assinado do
+ * (`soren_read.incident_report`); sem a leitura direta, pela API. O download (link assinado do
  * Storage) continua pela API. */
 export async function readIncidentReport(id: string): Promise<{
   incident: Found<IncidentDetail>;

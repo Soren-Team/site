@@ -39,7 +39,7 @@ describe("doctorGate", () => {
   });
 
   it("a Organização exige MFA e a sessão não o tem: manda configurar, antes de tudo", () => {
-    // O doctor_read.me não dá a Organização ativa nesse caso: o aviso vem antes da escolha.
+    // O soren_read.me não dá a Organização ativa nesse caso: o aviso vem antes da escolha.
     expect(doctorGate({ ...me, active_tenant_id: null, mfa_required: true })).toEqual({ kind: "mfa" });
   });
 
