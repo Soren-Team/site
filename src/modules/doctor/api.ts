@@ -5,12 +5,12 @@ import { auth } from "@/auth";
 import type { components } from "./contracts.gen";
 import { readOr } from "./read";
 
-/** O Integration AI Doctor (JayV-Coder/jayv-doctor) dentro do site: as telas gravam pela API
+/** O Soren dentro do site: as telas gravam pela API
  * dele, com o token do Supabase de quem entrou; a API confere o JWT, a Organização ativa
  * (claim do hook) e o Papel, e o banco aplica o RLS. As leituras de `soren_read` vão direto ao
  * Supabase (`read.ts`, ADR-0026), e o Realtime usa o mesmo token no navegador
  * (`LiveRefresh`). */
-export const DOCTOR_API_URL = (process.env.DOCTOR_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+export const SOREN_API_URL = (process.env.SOREN_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 
 export type Schemas = components["schemas"];
 export type Me = Schemas["Me"];
@@ -36,7 +36,7 @@ async function clientHeaders(): Promise<Record<string, string>> {
  * pediu, para o limite por IP e a Trilha de auditoria da Organização dona; os headers de quem
  * chama entram. */
 export async function doctorPublicFetch(path: string, init: RequestInit = {}): Promise<Response> {
-  return fetch(`${DOCTOR_API_URL}/api/v1${path}`, {
+  return fetch(`${SOREN_API_URL}/api/v1${path}`, {
     ...init,
     cache: "no-store",
     headers: { "content-type": "application/json", ...(await clientHeaders()), ...Object.fromEntries(new Headers(init.headers)) },

@@ -27,10 +27,10 @@ type Alerts = {
   preferences: Schemas["Preferences"];
 };
 
-/** A chave pública VAPID do push: a do servidor (`DOCTOR_VAPID_PUBLIC_KEY`, a mesma
- * `AID_VAPID_PUBLIC_KEY` da API) ou, sem ela, a que a API informa. */
+/** A chave pública VAPID do push: a do site (`SOREN_VAPID_PUBLIC_KEY`, the same key the
+ * API is configured with) ou, sem ela, a que a API informa. */
 async function pushKey(): Promise<Schemas["PushKey"] | null> {
-  const configured = process.env.DOCTOR_VAPID_PUBLIC_KEY?.trim();
+  const configured = process.env.SOREN_VAPID_PUBLIC_KEY?.trim();
   if (configured) return { public_key: configured };
   return doctorList<Schemas["PushKey"]>("/push/key");
 }
