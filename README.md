@@ -22,10 +22,11 @@ moravam no app.
 
 ## Integration AI Doctor
 
-As telas do Doctor (diagnóstico de falhas de integrações) ficam em `/doctor`, com a mesma
-sessão do site. Elas falam com a API do `JayV-Coder/jayv-doctor`, pelo servidor:
-defina `DOCTOR_API_URL`. Sem ela, ou com a API fora do ar, as páginas avisam que o serviço
-não respondeu. Por enquanto estão aqui a escolha e a criação de Organização, o painel e os
+The Doctor screens (integration failure diagnosis) live in `/doctor`, with the same
+session as the site. They call the Soren API from the server: set `SOREN_API_URL` to the
+address of the API running on the Dokploy VPS, for example `https://api.example.com`
+(an example). Without it, or when the API is down, the pages say that the service did
+not answer. Por enquanto estão aqui a escolha e a criação de Organização, o painel e os
 Incidentes (lista e detalhe, com o Diagnóstico, a revisão humana, a promoção à Base de
 conhecimento, os chamados no ITSM e o relatório técnico), Execuções (lista, Timeline e Evento
 original), Integrações (com os Mapas entre sistemas), Conectores (lista, histórico, o assistente

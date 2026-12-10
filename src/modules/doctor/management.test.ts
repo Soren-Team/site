@@ -47,7 +47,7 @@ describe("readMembers e readWebhooks", () => {
 
 describe("readAlerts", () => {
   it("a chave do push vem do servidor quando configurada", async () => {
-    vi.stubEnv("DOCTOR_VAPID_PUBLIC_KEY", "chave");
+    vi.stubEnv("SOREN_VAPID_PUBLIC_KEY", "chave");
     doctorRead.mockResolvedValue({ ok: true, value: { rules: [], channels: [], subscriptions: [], preferences: { quiet_hours: null } } });
     const alerts = await readAlerts();
     expect(alerts?.key).toEqual({ public_key: "chave" });
@@ -55,7 +55,7 @@ describe("readAlerts", () => {
   });
 
   it("sem a chave no servidor, pergunta à API", async () => {
-    vi.stubEnv("DOCTOR_VAPID_PUBLIC_KEY", "");
+    vi.stubEnv("SOREN_VAPID_PUBLIC_KEY", "");
     doctorRead.mockResolvedValue({ ok: true, value: { rules: [], channels: [], subscriptions: [], preferences: { quiet_hours: null } } });
     doctorList.mockResolvedValue({ public_key: null });
     expect((await readAlerts())?.key).toEqual({ public_key: null });
@@ -63,7 +63,7 @@ describe("readAlerts", () => {
   });
 
   it("pela API, falta uma das quatro rotas: indisponível", async () => {
-    vi.stubEnv("DOCTOR_VAPID_PUBLIC_KEY", "chave");
+    vi.stubEnv("SOREN_VAPID_PUBLIC_KEY", "chave");
     doctorRead.mockResolvedValue({ ok: false });
     doctorList.mockImplementation(async (path: string) => (path === "/alert-preferences" ? null : []));
     expect(await readAlerts()).toBeNull();
