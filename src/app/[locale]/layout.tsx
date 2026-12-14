@@ -7,7 +7,7 @@ import "../globals.css";
 import type { Metadata, Viewport } from "next";
 import { redirect } from "next/navigation";
 import { Providers } from "@/components/Providers";
-import { FALLBACK } from "@/modules/i18n/render";
+import { DEFAULT_LOCALE } from "@/modules/i18n/render";
 import { getLocales, getMessages, getT } from "@/modules/i18n/server";
 import { BRAND, themeColor } from "@/modules/theme/brand";
 import { THEME_BOOT } from "@/modules/theme/boot";
@@ -39,7 +39,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const option = locales.find((known) => known.id === locale);
   // Um idioma que a tabela não tem vai para o inglês. Sem a lista (Supabase
   // fora do ar) a página abre no idioma pedido, com o texto em inglês.
-  if (!option && locales.length > 1) redirect(`/${FALLBACK}`);
+  if (!option && locales.length > 1) redirect(`/${DEFAULT_LOCALE}`);
   const messages = await getMessages(locale);
 
   return (

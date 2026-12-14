@@ -1,37 +1,16 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { LOCALE_COOKIE, looksLikeLocale, pickLocale } from "@/modules/i18n/render";
-import { supabaseEnv } from "@/modules/supabase/config";
+import { BUILT_IN, LOCALE_COOKIE, looksLikeLocale, pickLocale } from "@/modules/i18n/render";
 
-/** Os idiomas da tabela `locales`, relidos a cada dez minutos. */
-const TTL = 10 * 60 * 1000;
-let cached: { at: number; ids: string[] } | null = null;
-
-async function localeIds() {
-  if (cached && Date.now() - cached.at < TTL) return cached.ids;
-  try {
-    const env = supabaseEnv();
-    if (!env) throw new Error("supabase is not configured");
-    const response = await fetch(`${env.url}/rest/v1/locales?select=id`, { headers: { apikey: env.key, Authorization: `Bearer ${env.key}` } });
-    if (!response.ok) throw new Error(String(response.status));
-    const ids = ((await response.json()) as { id: string }[]).map((row) => row.id);
-    cached = { at: Date.now(), ids: ids.length ? ids : ["en"] };
-  } catch (error) {
-    // Sem o Supabase, vale a última lista (ou só o inglês) por um minuto, para
-    // não bater nele a cada visita enquanto estiver fora.
-    console.error("proxy locales", error);
-    cached = { at: Date.now() - TTL + 60_000, ids: cached?.ids ?? ["en"] };
-  }
-  return cached.ids;
-}
-
-/** Toda página mora sob o idioma (`/pt-BR/admin`). O endereço sem ele vai
- * para o idioma salvo no cookie, ou o que o navegador pede. Embrulhado no
- * `auth` do NextAuth, que renova a sessão do Supabase a cada visita. */
+/** Every page lives under its language (`/pt-BR/admin`). A path without one
+ * goes to the language saved in the cookie or the one the browser asks for.
+ * Wrapped in NextAuth's `auth`, which renews the Supabase session on each
+ * visit. The site speaks only pt-BR and English, bundled in the repository, so
+ * there is no database lookup here. */
 export default auth(async (request) => {
   const { pathname, search } = request.nextUrl;
   if (looksLikeLocale(pathname.split("/")[1])) return NextResponse.next();
-  const locale = pickLocale(await localeIds(), request.cookies.get(LOCALE_COOKIE)?.value, request.headers.get("accept-language"));
+  const locale = pickLocale(BUILT_IN.map((option) => option.id), request.cookies.get(LOCALE_COOKIE)?.value, request.headers.get("accept-language"));
   return NextResponse.redirect(new URL(`/${locale}${pathname === "/" ? "" : pathname}${search}`, request.url));
 });
 

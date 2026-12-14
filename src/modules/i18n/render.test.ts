@@ -16,11 +16,11 @@ describe("render", () => {
 describe("pickLocale", () => {
   const available = ["pt-BR", "en", "es", "zh-CN"];
 
-  it("prefers the saved choice, then the browser, then English", () => {
+  it("prefers the saved choice, then the browser, then pt-BR", () => {
     expect(pickLocale(available, "es", "pt-BR")).toBe("es");
     expect(pickLocale(available, undefined, "pt-PT,pt;q=0.9,en;q=0.8")).toBe("pt-BR");
     expect(pickLocale(available, undefined, "zh-TW")).toBe("zh-CN");
-    expect(pickLocale(available, "xx", "ko")).toBe("en");
+    expect(pickLocale(available, "xx", "ko")).toBe("pt-BR");
   });
 
   it("recognizes locale segments", () => {
