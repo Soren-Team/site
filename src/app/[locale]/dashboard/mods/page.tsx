@@ -13,7 +13,7 @@ import { ModsBoard } from "./ModsBoard";
 export async function generateMetadata({ params }: PageProps<"/[locale]/dashboard/mods">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getT(locale);
-  return { title: `${t("site.mods.title")} · JayV`, robots: { index: false } };
+  return { title: `${t("site.mods.title")} · Soren`, robots: { index: false } };
 }
 
 /** Os mods: o catálogo do repositório `jayv-coder-mods` (lido pela função

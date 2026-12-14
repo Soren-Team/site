@@ -35,7 +35,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
       <div className="shell flex min-h-14 items-center justify-between gap-3">
         <Link href={home} aria-label={t("site.nav.home")} className="flex items-center gap-2.5 font-semibold">
           <BrandMark className="size-7 text-sm" />
-          <span>JayV</span>
+          <span>Soren</span>
         </Link>
         <div className="flex items-center gap-1.5 sm:gap-2">
           <nav aria-label={t("site.nav.label")} className="hidden items-center gap-1 lg:flex">

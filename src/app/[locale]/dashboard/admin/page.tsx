@@ -11,7 +11,7 @@ import { loadAdmin } from "./data";
 export async function generateMetadata({ params }: PageProps<"/[locale]/dashboard/admin">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getT(locale);
-  return { title: `${t("nav.admin")} · JayV`, robots: { index: false } };
+  return { title: `${t("nav.admin")} · Soren`, robots: { index: false } };
 }
 
 /** A Administração, que morava no app (v0.51.0), agora dentro do painel,

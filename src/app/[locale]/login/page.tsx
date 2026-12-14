@@ -9,7 +9,7 @@ import { getT } from "@/modules/i18n/server";
 export async function generateMetadata({ params }: PageProps<"/[locale]/login">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getT(locale);
-  return { title: `${t("auth.signIn")} · JayV`, robots: { index: false } };
+  return { title: `${t("auth.signIn")} · Soren`, robots: { index: false } };
 }
 
 export default async function LoginPage({ params, searchParams }: PageProps<"/[locale]/login">) {

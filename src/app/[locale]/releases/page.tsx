@@ -13,7 +13,7 @@ import { changelog, latestRelease } from "@/modules/releases/server";
 export async function generateMetadata({ params }: PageProps<"/[locale]/releases">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getT(locale);
-  return { title: `${t("site.releases.title")} · JayV`, description: t("site.releases.description") };
+  return { title: `${t("site.releases.title")} · Soren`, description: t("site.releases.description") };
 }
 
 const GROUPS: { kind: ChangeKind; label: Key; Icon: typeof SparklesIcon; tone: string }[] = [

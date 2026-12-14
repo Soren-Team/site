@@ -9,7 +9,7 @@ import { getT } from "@/modules/i18n/server";
 export async function generateMetadata({ params }: PageProps<"/[locale]/register">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getT(locale);
-  return { title: `${t("site.register.title")} · JayV` };
+  return { title: `${t("site.register.title")} · Soren` };
 }
 
 /** O cadastro, que antes era um modo da tela de login do app. */

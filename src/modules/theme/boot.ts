@@ -1,6 +1,6 @@
 /** A mesma chave do app: quem escolheu o tema lá e abre o site no mesmo
  * navegador (a Administração, o cadastro) não leva susto. */
-export const THEME_KEY = "jayv.theme";
+export const THEME_KEY = "soren.theme";
 
 /** Roda no `<head>` antes da primeira pintura, para a página não piscar no
  * claro a cada abertura de quem usa o escuro. */

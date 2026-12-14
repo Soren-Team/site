@@ -13,7 +13,7 @@ import { SystemOverviewBoard } from "./overview/SystemOverviewBoard";
 export async function generateMetadata({ params }: PageProps<"/[locale]/dashboard">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getT(locale);
-  return { title: `${t("site.dashboard.title")} · JayV`, robots: { index: false } };
+  return { title: `${t("site.dashboard.title")} · Soren`, robots: { index: false } };
 }
 
 /** O Dashboard, onde o painel abre (e para onde o login leva): o uso do app

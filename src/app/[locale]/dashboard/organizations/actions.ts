@@ -106,7 +106,7 @@ export async function saveSkill(org: string, skill: OrgSkill) {
 }
 
 /** A rede do skills.sh e do GitHub, com prazo e sem cache. */
-const hubFetch: Fetcher = (url) => fetch(url, { headers: { "User-Agent": "JayV", Accept: "application/json, text/plain" }, signal: AbortSignal.timeout(20_000), cache: "no-store" });
+const hubFetch: Fetcher = (url) => fetch(url, { headers: { "User-Agent": "Soren", Accept: "application/json, text/plain" }, signal: AbortSignal.timeout(20_000), cache: "no-store" });
 
 /** Procura no skills.sh (só quem entrou). */
 export async function searchSkillHub(query: string): Promise<ActionResult<SkillHit[]>> {

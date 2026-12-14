@@ -77,7 +77,7 @@ export async function enrollTotp(token: string): Promise<TotpEnrollment> {
     if (stale.factor_type === "totp" && stale.status !== "verified") await removeFactor(token, stale.id);
   }
   const enrolled = await authJson<{ id: string; totp: { qr_code: string; secret: string } }>(
-    await supabaseAuth("factors", { method: "POST", token, body: JSON.stringify({ factor_type: "totp", issuer: "JayV" }) }),
+    await supabaseAuth("factors", { method: "POST", token, body: JSON.stringify({ factor_type: "totp", issuer: "Soren" }) }),
   );
   return { factorId: enrolled.id, qrCode: qrDataUri(enrolled.totp.qr_code), secret: enrolled.totp.secret };
 }
