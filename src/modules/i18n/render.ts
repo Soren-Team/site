@@ -6,7 +6,7 @@ export const FALLBACK: Locale = "en";
 /** The site speaks pt-BR and English, both bundled in the repository (#131). */
 export const DEFAULT_LOCALE: Locale = "pt-BR";
 export const BUILT_IN: LocaleOption[] = [
-  { id: "pt-BR", name: "Português (Brasil)" },
+  { id: "pt-BR", name: "Português (Brasil)" }, // english-ok: locale display name
   { id: "en", name: "English" },
 ];
 /** The cookie with the language chosen in the selector (the app keeps its own
