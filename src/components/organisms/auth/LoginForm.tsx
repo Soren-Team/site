@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import Link from "next/link";
 import { FormField } from "@/components/molecules";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +10,7 @@ import { discoverSso, type SsoDiscovery } from "@/modules/doctor/discover";
 import { ssoReturnPath } from "@/modules/doctor/ssoLogin";
 import { nextStep, useHandoff } from "@/modules/auth/handoff";
 import { useFeedback } from "@/modules/feedback";
-import { useHref, useLocale, useT } from "@/modules/i18n";
+import { useLocale, useT } from "@/modules/i18n";
 import { browserSupabase } from "@/modules/supabase/browser";
 import { AuthShell } from "./AuthShell";
 import { ProviderButtons } from "./ProviderButtons";
@@ -23,7 +22,6 @@ type Mode = "signIn" | "reset" | "secondFactor";
  * e o código do app autenticador quando a conta tem um. */
 export function LoginForm({ next, notice }: { next: string; notice?: string }) {
   const t = useT();
-  const href = useHref();
   const locale = useLocale();
   const handoff = useHandoff();
   const { report } = useFeedback();
@@ -117,9 +115,7 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
         <Button type="submit" variant={sso?.required && !reset ? "outline" : "default"} loading={busy}>{reset ? t("auth.reset.send") : t("auth.signIn")}</Button>
       </form>
       {!reset && <ProviderButtons next={next} disabled={busy} />}
-      {reset
-        ? <button type="button" className="text-xs text-muted-foreground hover:text-foreground" onClick={() => setMode("signIn")}>{t("auth.backToSignIn")}</button>
-        : <Link href={`${href("/register")}${next !== href("/dashboard") ? `?next=${encodeURIComponent(next)}` : ""}`} className="text-center text-xs text-muted-foreground hover:text-foreground">{t("auth.toSignUp")}</Link>}
+      {reset && <button type="button" className="text-xs text-muted-foreground hover:text-foreground" onClick={() => setMode("signIn")}>{t("auth.backToSignIn")}</button>}
     </AuthShell>
   );
 }

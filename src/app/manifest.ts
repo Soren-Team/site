@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: BRAND.name,
     short_name: BRAND.name,
-    start_url: "/app",
+    start_url: "/",
     display: "standalone",
     background_color: BRAND.background,
     theme_color: BRAND.background,
