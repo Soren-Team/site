@@ -4,6 +4,7 @@ import "@fontsource/inter/600.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "../globals.css";
+import "../landing.css";
 import type { Metadata, Viewport } from "next";
 import { redirect } from "next/navigation";
 import { Providers } from "@/components/Providers";
@@ -11,16 +12,18 @@ import { DEFAULT_LOCALE } from "@/modules/i18n/render";
 import { getLocales, getMessages, getT } from "@/modules/i18n/server";
 import { BRAND, themeColor } from "@/modules/theme/brand";
 import { THEME_BOOT } from "@/modules/theme/boot";
+import { SITE_URL } from "@/modules/site/url";
 
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getT(locale);
   const locales = await getLocales();
   return {
+    metadataBase: new URL(SITE_URL),
     title: t("site.meta.title"),
     description: t("site.meta.description"),
     openGraph: { title: t("site.meta.title"), description: t("site.meta.description"), siteName: BRAND.name, type: "website" },
-    alternates: { languages: Object.fromEntries(locales.map((option) => [option.id, `/${option.id}`])) },
+    alternates: { canonical: `/${locale}`, languages: Object.fromEntries(locales.map((option) => [option.id, `/${option.id}`])) },
   };
 }
 

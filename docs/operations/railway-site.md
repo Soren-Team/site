@@ -34,6 +34,7 @@ Only names are here. Values live in the service, never in the repository.
 |---|---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | build | yes | Address of the Supabase project |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | build | yes | Publishable key of the same project |
+| `NEXT_PUBLIC_SITE_URL` | build | no | Public site address used in canonical links, sitemap and robots; defaults to `https://soren.dev` |
 | `AUTH_SECRET` | runtime | yes | Signs the session cookie; generate with `openssl rand -base64 33` |
 | `SOREN_API_URL` | runtime | yes for the product screens | Address of the API on the Dokploy VPS, no trailing slash. Example: `https://api.example.com`, which is only an example |
 | `SOREN_VAPID_PUBLIC_KEY` | runtime | no | Public push key; without it the screen asks the API |
