@@ -10,7 +10,7 @@ import { modCatalog, modPages } from "@/modules/mods/server";
 export async function generateMetadata({ params }: PageProps<"/[locale]/mods">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getT(locale);
-  return { title: `${t("site.modPages.title")} · JayV`, description: t("site.modPages.description") };
+  return { title: `${t("site.modPages.title")} · Soren`, description: t("site.modPages.description") };
 }
 
 /** O catálogo público dos mods: todos os mods do repositório de mods, com a

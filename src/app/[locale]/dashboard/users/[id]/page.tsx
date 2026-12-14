@@ -17,7 +17,7 @@ import { UserProfileEditor } from "./UserProfileEditor";
 export async function generateMetadata({ params }: PageProps<"/[locale]/dashboard/users/[id]">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getT(locale);
-  return { title: `${t("site.users.title")} · JayV`, robots: { index: false } };
+  return { title: `${t("site.users.title")} · Soren`, robots: { index: false } };
 }
 
 /** Os campos do perfil que a página mostra, com o grupo de tradução dos que

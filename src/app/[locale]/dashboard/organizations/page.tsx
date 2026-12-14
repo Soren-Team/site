@@ -13,7 +13,7 @@ import { NewOrganizationForm } from "./NewOrganizationForm";
 export async function generateMetadata({ params }: PageProps<"/[locale]/dashboard/organizations">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getT(locale);
-  return { title: `${t("nav.organizations")} · JayV`, robots: { index: false } };
+  return { title: `${t("nav.organizations")} · Soren`, robots: { index: false } };
 }
 
 /** As organizações de quem entrou, e a criação de uma nova — que saíram do

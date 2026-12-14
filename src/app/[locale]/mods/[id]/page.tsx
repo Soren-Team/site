@@ -32,7 +32,7 @@ async function load(id: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, id } = await params;
   const [t, { manifest }] = await Promise.all([getT(locale), load(id)]);
-  if (!manifest) return { title: `${t("site.modPages.title")} · JayV` };
+  if (!manifest) return { title: `${t("site.modPages.title")} · Soren` };
   return { title: `${modText(manifest.title, locale)} · ${t("site.modPages.title")}`, description: modText(manifest.summary, locale) };
 }
 

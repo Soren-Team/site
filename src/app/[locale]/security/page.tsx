@@ -14,7 +14,7 @@ import { getT } from "@/modules/i18n/server";
 export async function generateMetadata({ params }: PageProps<"/[locale]/security">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getT(locale);
-  return { title: `${t("site.security.title")} · JayV`, description: t("site.security.description") };
+  return { title: `${t("site.security.title")} · Soren`, description: t("site.security.description") };
 }
 
 /** Os controles que existem hoje, cada um com a página do manual que explica

@@ -22,7 +22,7 @@ async function visitorCountry(locale: string): Promise<string | null> {
 export async function generateMetadata({ params }: PageProps<"/[locale]/plans">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getT(locale);
-  return { title: `${t("site.plans.title")} · JayV`, description: t("site.plans.description") };
+  return { title: `${t("site.plans.title")} · Soren`, description: t("site.plans.description") };
 }
 
 /** A página pública dos planos: o que cada um traz e quanto custa. Quem

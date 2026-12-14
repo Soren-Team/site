@@ -15,7 +15,7 @@ import type { LinkResult } from "./LinkedSection";
 export async function generateMetadata({ params }: PageProps<"/[locale]/dashboard/account">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getT(locale);
-  return { title: `${t("site.account.title")} · JayV`, robots: { index: false } };
+  return { title: `${t("site.account.title")} · Soren`, robots: { index: false } };
 }
 
 const TABS: AccountTab[] = ["data", "security", "linked"];

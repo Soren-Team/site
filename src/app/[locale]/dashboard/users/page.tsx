@@ -16,7 +16,7 @@ import { isBanned, loadUsers, PAGE_SIZE } from "./data";
 export async function generateMetadata({ params }: PageProps<"/[locale]/dashboard/users">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getT(locale);
-  return { title: `${t("site.users.title")} · JayV`, robots: { index: false } };
+  return { title: `${t("site.users.title")} · Soren`, robots: { index: false } };
 }
 
 /** Todas as contas do JayV, para o admin do sistema: busca por e-mail, nome

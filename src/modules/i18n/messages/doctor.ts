@@ -1,7 +1,7 @@
 import type { Message } from "../types";
 
 /** Os textos do Integration AI Doctor (`/doctor`). Nascem em inglês aqui; os outros
- * idiomas vêm da tabela `translations` (migrações `*_doctor_*_texts` em JayV-Coder/supabase).
+ * idiomas vêm da tabela `translations` (migrações `*_doctor_*_texts` em Soren-Coder/supabase).
  * O vocabulário segue o GLOSSARY do jayv-doctor: Organização, Integração, Execução,
  * Incidente, Diagnóstico, Evidência. */
 export const doctor = {
@@ -58,7 +58,7 @@ export const doctor = {
   "site.doctor.org.renewFailed": "The Organization changed, but your session wasn't renewed. Sign out and sign in again.",
   "site.doctor.org.loadFailed": "Couldn't load your Organizations.",
   "site.doctor.org.withDoctor": "Organizations using the Doctor",
-  "site.doctor.org.available": "Your Organizations on JayV",
+  "site.doctor.org.available": "Your Organizations on Soren",
   "site.doctor.org.availableHint": "Turn on the Doctor in an Organization you already have, without creating another. Its members join with the equivalent role.",
   "site.doctor.org.enable": "Turn on the Doctor",
   "site.doctor.org.ownerOnly": "Only this Organization's owner can turn on the Doctor.",

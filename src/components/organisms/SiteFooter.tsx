@@ -35,9 +35,9 @@ export async function SiteFooter({ locale }: { locale: string }) {
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
           <div className="col-span-2 grid content-start gap-2 sm:col-span-3 lg:col-span-1">
             <Link href={home} aria-label={t("site.nav.home")} className="flex w-fit items-center gap-2.5 text-sm font-semibold text-foreground">
-              <BrandMark className="size-7 text-sm" /><span>JayV</span>
+              <BrandMark className="size-7 text-sm" /><span>Soren</span>
             </Link>
-            <p>{t("site.hero.title")} {t("site.hero.highlight")}</p>
+            <p>{t("site.footer.tagline")}</p>
           </div>
           {columns.map((column) => (
             <nav key={column.title} aria-label={column.title} className="grid content-start gap-2">

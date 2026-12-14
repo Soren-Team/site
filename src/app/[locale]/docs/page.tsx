@@ -12,7 +12,7 @@ import { manual } from "@/modules/releases/server";
 export async function generateMetadata({ params }: PageProps<"/[locale]/docs">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getT(locale);
-  return { title: `${t("site.docs.title")} · JayV`, description: t("site.docs.description") };
+  return { title: `${t("site.docs.title")} · Soren`, description: t("site.docs.description") };
 }
 
 /** A documentação do app: cada funcionalidade e cada comando, publicados pelo

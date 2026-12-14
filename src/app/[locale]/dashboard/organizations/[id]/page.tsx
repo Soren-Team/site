@@ -17,7 +17,7 @@ const OUTCOMES: GitOutcome[] = ["connected", "denied", "requested", "forbidden",
 export async function generateMetadata({ params }: PageProps<"/[locale]/dashboard/organizations/[id]">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getT(locale);
-  return { title: `${t("nav.organizations")} · JayV`, robots: { index: false } };
+  return { title: `${t("nav.organizations")} · Soren`, robots: { index: false } };
 }
 
 /** Uma organização no painel: membros e convites, os projetos (owner e
