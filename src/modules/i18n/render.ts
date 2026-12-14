@@ -1,15 +1,20 @@
 import { en } from "./messages/en";
 import type { Key, Locale, LocaleOption, Message, Messages, Params, Text } from "./types";
 
+/** When a key is missing, the English dictionary is the fallback. */
 export const FALLBACK: Locale = "en";
-/** O inglês vem no build; os outros idiomas chegam do Supabase. */
-export const BUILT_IN: LocaleOption[] = [{ id: FALLBACK, name: "English" }];
-/** O cookie com o idioma escolhido no seletor (o app guarda o seu em
- * `localStorage`, que o servidor não lê). */
-export const LOCALE_COOKIE = "jayv.locale";
+/** The site speaks pt-BR and English, both bundled in the repository (#131). */
+export const DEFAULT_LOCALE: Locale = "pt-BR";
+export const BUILT_IN: LocaleOption[] = [
+  { id: "pt-BR", name: "Português (Brasil)" }, // english-ok: locale display name
+  { id: "en", name: "English" },
+];
+/** The cookie with the language chosen in the selector (the app keeps its own
+ * in `localStorage`, which the server cannot read). */
+export const LOCALE_COOKIE = "soren.locale";
 
-/** O texto no idioma pedido; o que faltar sai de `en`, e a chave que nem o
- * inglês conhece aparece como está. */
+/** The text in the requested language; missing keys fall back to English, and
+ * a key English does not know is returned as is. */
 export function render(locale: Locale, messages: Messages, key: Key, params?: Params): string {
   const message: Message | undefined = messages[key] ?? en[key];
   if (message === undefined) return key;
@@ -20,11 +25,12 @@ export function render(locale: Locale, messages: Messages, key: Key, params?: Pa
 }
 
 export function isText(value: unknown): value is Text {
-  return typeof value === "object" && value !== null && typeof (value as Text).key === "string";
+  return typeof value === "object" && value !== null && (value as Text).key !== undefined;
 }
 
-/** O idioma que a pessoa pede (cookie, depois `Accept-Language`) entre os que
- * o JayV sabe falar: `pt-PT` cai em `pt-BR`, `zh-TW` em `zh-CN`. */
+/** The language the visitor asks for (cookie, then `Accept-Language`) among the
+ * two the site speaks: `pt-PT` falls back to `pt-BR`, and an unknown language
+ * goes to the default, pt-BR. */
 export function pickLocale(available: string[], saved: string | undefined, acceptLanguage: string | null): Locale {
   if (saved && available.includes(saved)) return saved;
   const wanted = (acceptLanguage ?? "")
@@ -43,9 +49,8 @@ export function pickLocale(available: string[], saved: string | undefined, accep
     const near = available.find((id) => id.split("-")[0].toLowerCase() === language);
     if (near) return near;
   }
-  return available.includes(FALLBACK) ? FALLBACK : available[0] ?? FALLBACK;
+  return available.includes(DEFAULT_LOCALE) ? DEFAULT_LOCALE : available[0] ?? DEFAULT_LOCALE;
 }
 
-/** O primeiro pedaço do caminho tem cara de código de idioma (`pt-BR`,
- * `zh-CN`, `ja`)? */
+/** Does the first path segment look like a language code (`pt-BR`, `ja`)? */
 export const looksLikeLocale = (segment: string | undefined) => !!segment && /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(segment);
