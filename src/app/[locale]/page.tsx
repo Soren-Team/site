@@ -1,191 +1,395 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRightIcon } from "lucide-react";
-import { Eyebrow } from "@/components/atoms";
-import { AppWindow } from "@/components/organisms/home/AppWindow";
-import { Downloads, HeroDownload } from "@/components/organisms/home/Downloads";
 import {
-  DeepCards, FeatureGrid, MoreOptions, OUTLINE, PrivacyBand, Proof, SectionHeading, Showcase, Spotlight, WorksWith,
-  type GridCellView, type ShowcaseView,
-} from "@/components/organisms/home/HomeSections";
-import { ReleaseToast } from "@/components/organisms/home/ReleaseToast";
-import { Trace } from "@/components/organisms/home/Trace";
-import { SitePage } from "@/components/organisms/SitePage";
-import { Badge } from "@/components/ui/badge";
-import { HERO_SHOT, SHOWCASE, currentRelease, gridCells, highlights, manualById, shotUrl, spotlight, worksWith } from "@/modules/home";
-import type { Key } from "@/modules/i18n";
-import { getContentTexts, getT } from "@/modules/i18n/server";
-import { modText } from "@/modules/mods/rules";
-import { modCatalog, modPages } from "@/modules/mods/server";
-import { cheapestPaid, formatPlanPrice } from "@/modules/plans/price";
-import { publicPlans } from "@/modules/plans/public";
-import { localized, versionAnchor } from "@/modules/releases/content";
-import { changelog, latestRelease, manual } from "@/modules/releases/server";
+  ArrowRightIcon, CheckIcon, ChevronDownIcon, ClockIcon, CloudIcon, DatabaseIcon, FileTextIcon, Globe2Icon,
+  KeyRoundIcon, LayersIcon, ListChecksIcon, LockKeyholeIcon, MergeIcon, PlugIcon, RadioTowerIcon, SearchIcon,
+  ShieldCheckIcon, TicketIcon, UsersIcon,
+} from "lucide-react";
+import { BrandMark } from "@/components/atoms";
+import { SiteFooter } from "@/components/organisms/SiteFooter";
+import { SiteHeader } from "@/components/organisms/SiteHeader";
+import { DemoForm } from "@/components/organisms/landing/DemoForm";
+import { DETECT, FAQS, OUTPUTS, PAINS, SECURITY, STEPS } from "@/modules/landing/content";
+import { getT } from "@/modules/i18n/server";
 
-const STEPS = [1, 2, 3, 4] as const;
+const ICONS = {
+  layers: LayersIcon,
+  clock: ClockIcon,
+  silence: RadioTowerIcon,
+  plug: PlugIcon,
+  merge: MergeIcon,
+  search: SearchIcon,
+  ticket: TicketIcon,
+  shield: ShieldCheckIcon,
+  lock: LockKeyholeIcon,
+  globe: Globe2Icon,
+  users: UsersIcon,
+  key: KeyRoundIcon,
+  list: ListChecksIcon,
+  database: DatabaseIcon,
+  cloud: CloudIcon,
+  file: FileTextIcon,
+};
 
-/** A página inicial, no ritmo de quem mostra o app antes de explicá-lo: a tela
- * de verdade no topo com as novidades da versão, a faixa da novidade com o
- * print dela, a grade de recursos, a vitrine das telas, o fluxo, as páginas de
- * dentro, os agentes que o JayV coordena e os downloads. Os prints são os das
- * páginas dos mods, no idioma da página (`@/modules/home`); sem eles, cada
- * seção sai só com o texto. */
+export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getT(locale);
+  return {
+    title: t("site.meta.title"),
+    description: t("site.meta.description"),
+    alternates: { canonical: `/${locale}`, languages: { "pt-BR": "/pt-BR", en: "/en" } },
+    openGraph: {
+      title: t("site.meta.title"),
+      description: t("site.meta.description"),
+      siteName: "Soren",
+      type: "website",
+      locale,
+    },
+  };
+}
+
+/** The Soren landing (#131): ten sections from the validated copy, the Sinal
+ * identity (#132), pt-BR and English, and the demo request form. */
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
-  // O preço do "a partir de" sai na moeda do país do idioma (pt-BR → reais).
-  const [t, release, releases, manualData, pages, catalog, news, docs, plans] = await Promise.all([
-    getT(locale), latestRelease(), changelog(), manual(), modPages(), modCatalog(),
-    getContentTexts(locale, "whatsNew.item"), getContentTexts(locale, "docs"), publicPlans(locale.split("-")[1] ?? null),
-  ]);
-  const starting = cheapestPaid(plans ?? []);
-  const startingPrice = starting ? formatPlanPrice(starting, locale) : null;
-
-  const current = currentRelease(releases, release?.version ?? null);
-  const version = release?.version ?? current?.version ?? null;
-  const newsHref = current ? `/${locale}/releases#${versionAnchor(current.version)}` : `/${locale}/releases`;
-  const itemText = (id: string, title: string | null, detail: string | null) => ({
-    title: localized(news, `whatsNew.item.${id}.title`, title ?? id),
-    detail: localized(news, `whatsNew.item.${id}.detail`, detail),
-  });
-
-  const heroSrc = shotUrl(pages, HERO_SHOT, locale);
-  const toast = highlights(current).map((item) => ({ id: item.id, ...itemText(item.id, item.title, item.detail) }));
-  const featured = spotlight(current);
-  const featuredText = featured ? itemText(featured.item.id, featured.item.title, featured.item.detail) : null;
-  const featuredSrc = featured?.shot ? shotUrl(pages, featured.shot, locale) : null;
-
-  const features = manualById(manualData);
-  const docText = (id: string, field: "title" | "summary") => localized(docs, `docs.${id}.${field}`, features.get(id)?.[field]);
-  const cells: GridCellView[] = gridCells(manualData, version).map((cell) => ({
-    id: cell.id,
-    action: cell.action,
-    isNew: cell.isNew,
-    title: docText(cell.id, "title"),
-    // O resumo do manual sobre os mods é a página inteira deles: a grade diz
-    // numa frase.
-    detail: cell.id === "modCatalog" ? t("site.grid.modsDetail") : docText(cell.id, "summary"),
-  }));
-  const rows: ShowcaseView[] = SHOWCASE.flatMap((row) => {
-    const src = shotUrl(pages, row.shot, locale);
-    if (!src || !features.has(row.id)) return [];
-    return [{
-      id: row.id,
-      src,
-      title: t(`site.showcase.${row.id}.title` as Key),
-      alt: t(`site.shot.${row.shot.mod}.${row.shot.name}` as Key),
-      detail: docText(row.id, "summary"),
-      points: (row.points ?? []).map((point) => ({ text: t(`site.showcase.${row.id}.${point.id}` as Key), open: point.open })),
-      modHref: `/${locale}/mods/${row.shot.mod}`,
-      docsHref: `/${locale}/docs#${row.id}`,
-    }];
-  });
-  const agents = worksWith(catalog).map((manifest) => ({ id: manifest.id, title: modText(manifest.title, locale), icon: manifest.icon }));
+  const t = await getT(locale);
+  const home = `/${locale}`;
 
   return (
-    <SitePage locale={locale}>
-      <section className="grid-bg border-b border-border">
-        <div className="shell flex flex-col items-center py-16 text-center md:py-24">
-          {version ? (
-            <Link href={newsHref} className="mb-6 inline-flex items-center gap-2 rounded-xs border border-border bg-card px-2 py-1 font-mono text-caption tracking-wider uppercase transition-colors hover:bg-secondary">
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-go" />{t("site.hero.newRelease", { version })}<ChevronRightIcon aria-hidden="true" className="size-3 rtl:rotate-180" />
-            </Link>
-          ) : (
-            <Badge variant="outline" mono className="mb-6 gap-2 bg-card px-2 py-1"><span aria-hidden="true" className="size-1.5 rounded-full bg-go" />{t("site.hero.eyebrow")}</Badge>
-          )}
-          <h1 className="text-[clamp(2rem,6vw,3.5rem)] leading-[1.05] font-semibold tracking-tight">
-            {t("site.hero.title")}<br /><span className="highlight">{t("site.hero.highlight")}</span>
-          </h1>
-          <p className="mt-6 max-w-[64ch] text-sm leading-relaxed text-muted-foreground sm:text-base">{t("site.hero.copy")}</p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <HeroDownload release={release} />
-            <Link href={`/${locale}/releases`} className={OUTLINE}>{t("site.hero.notes")}</Link>
+    <div className="landing">
+      <a className="skip" href="#content">{t("site.skip")}</a>
+      <SiteHeader locale={locale} />
+      <main id="content">
+        <section className="hero" id="top">
+          <div className="hero-bg" aria-hidden="true">
+            <svg viewBox="0 0 760 360" fill="none">
+              <path d="M0 280h220l80-170 80 170h380" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              <circle cx="300" cy="110" r="8" fill="currentColor" />
+            </svg>
           </div>
-          <p className="mt-4 font-mono text-caption text-muted-foreground">
-            {release ? t("site.hero.release", { version: release.version }) : t("site.hero.releaseUnknown")}
-          </p>
-          <Link href={`/${locale}/plans`} className="mt-2 text-small text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-            {starting && startingPrice
-              ? t(starting.interval === "year" ? "site.hero.priceYear" : "site.hero.price", { plan: starting.name, price: startingPrice })
-              : t("site.hero.priceFree")}
-          </Link>
-
-          {/* A tela de verdade, com o bloco da rota no canto. No celular, um
-              embaixo do outro. */}
-          <div className={heroSrc ? "relative mt-12 w-full text-start md:mt-16 lg:pb-16" : "mt-12 w-full max-w-xl text-start"}>
-            {heroSrc && <AppWindow src={heroSrc} alt={t("site.shot.claude.chat")} label={version ? `jayv · v${version}` : "jayv"} priority className="lg:ms-auto lg:w-[82%]" />}
-            <div className={heroSrc ? "mt-4 lg:absolute lg:start-0 lg:bottom-0 lg:z-10 lg:mt-0 lg:w-[24rem]" : undefined}>
-              <Trace t={t} />
+          <div className="shell hero-grid">
+            <div className="hero-copy">
+              <span className="eyebrow">{t("site.landing.eyebrow")}</span>
+              <h1>{t("site.landing.h1")}</h1>
+              <p className="lead">{t("site.landing.heroSub")}</p>
+              <div className="hero-cta">
+                <Link className="btn btn-primary" href="#demo">
+                  <span>{t("site.landing.heroCta")}</span>
+                  <ArrowRightIcon aria-hidden="true" />
+                </Link>
+                <Link className="btn btn-outline" href={`${home}/login`}>
+                  <span>{t("site.landing.heroSecondary")}</span>
+                </Link>
+              </div>
+              <div className="hero-notes">
+                <span><CheckIcon aria-hidden="true" /><span>{t("site.landing.heroNote1")}</span></span>
+                <span><CheckIcon aria-hidden="true" /><span>{t("site.landing.heroNote2")}</span></span>
+              </div>
+            </div>
+            <div className="mock-wrap">
+              <figure className="mock" aria-label={t("site.landing.mockExample")}>
+                <div className="mock-bar">
+                  <span className="mock-dots" aria-hidden="true"><i /><i /><i /></span>
+                  <span className="mock-url mono">soren.dev/app/incidents/4821</span>
+                  <span className="mock-ex">{t("site.landing.mockExample")}</span>
+                </div>
+                <div className="mock-body">
+                  <div className="inc-head">
+                    <div>
+                      <div>
+                        <span className="inc-kicker">{t("site.landing.mockIncident")}</span>
+                        <span className="inc-id mono">INC-4821</span>
+                      </div>
+                      <h2 className="inc-title" style={{ fontSize: 19 }}>{t("site.landing.mockTitle")}</h2>
+                      <div className="inc-badges">
+                        <span className="badge high">{t("site.landing.sevHigh")}</span>
+                        <span className="badge investigating">{t("site.landing.statusInvestigating")}</span>
+                      </div>
+                      <div className="inc-meta mono">{t("site.landing.mockMeta")}</div>
+                    </div>
+                  </div>
+                  <div className="diag-box">
+                    <div className="diag-head">
+                      <strong><SearchIcon aria-hidden="true" /><span>{t("site.landing.diag")}</span></strong>
+                      <span className="badge published">{t("site.landing.diagPublished")}</span>
+                    </div>
+                    <div className="diag-content">
+                      <div className="cause-label">{t("site.landing.causeLabel")}</div>
+                      <div className="cause-text">{t("site.landing.cause")}</div>
+                      <div className="conf-row">
+                        <span>{t("site.landing.confLabel")}</span>
+                        <strong className="mono">78% · <span>{t("site.landing.evCard1Conf")}</span></strong>
+                      </div>
+                      <div className="conf-bar"><span /></div>
+                      <div className="ev-label">{t("site.landing.evidenceLabel")}</div>
+                      <div className="ev-list">
+                        {([1, 2, 3] as const).map((item) => (
+                          <div key={item} className="ev-item">
+                            <span className="ev-time">{t(`site.landing.ev${item}t`)}</span>
+                            <span>
+                              <span className="ev-src">{t(`site.landing.ev${item}s`)}</span><br />
+                              <span>{t(`site.landing.ev${item}b`)}</span>
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="rec">
+                        <strong>{t("site.landing.recLabel")}</strong>
+                        <span>{t("site.landing.rec")}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </figure>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <Proof t={t} locale={locale} />
-
-      {featured && featuredText && current && (
-        <Spotlight
-          t={t} version={current.version} title={featuredText.title} detail={featuredText.detail} newsHref={newsHref}
-          shot={featuredSrc ? { src: featuredSrc, alt: featuredText.title } : null}
-          modsHref={featured.mods ? `/${locale}/mods` : null}
-        />
-      )}
-
-      {cells.length > 0 && (
-        <section id="features" className="scroll-mt-16 border-b border-border py-16 md:py-20">
+        <section id="problem">
           <div className="shell">
-            <SectionHeading kicker={t("site.features.kicker")} title={t("site.features.title")} note={t("site.features.note")} />
-            <FeatureGrid t={t} locale={locale} cells={cells} />
+            <div className="sec-head">
+              <span className="kicker">{t("site.landing.painKicker")}</span>
+              <h2>{t("site.landing.painTitle")}</h2>
+              <p>{t("site.landing.painIntro")}</p>
+            </div>
+            <div className="grid-3">
+              {PAINS.map((item) => {
+                const Icon = ICONS[item.icon];
+                return (
+                  <article key={item.title} className="card pain-card">
+                    <span className="icon-box"><Icon aria-hidden="true" /></span>
+                    <h3>{t(item.title)}</h3>
+                    <p>{t(item.detail)}</p>
+                  </article>
+                );
+              })}
+            </div>
           </div>
         </section>
-      )}
 
-      {rows.length > 0 && (
-        <section className="border-b border-border py-16 md:py-20">
+        <section id="how">
           <div className="shell">
-            <SectionHeading kicker={t("site.showcase.kicker")} title={t("site.showcase.title")} note={t("site.showcase.note")} />
-            <Showcase t={t} rows={rows} />
+            <div className="sec-head">
+              <span className="kicker">{t("site.landing.howKicker")}</span>
+              <h2>{t("site.landing.howTitle")}</h2>
+              <p>{t("site.landing.howIntro")}</p>
+            </div>
+            <ol className="steps">
+              {STEPS.map((step, index) => {
+                const Icon = ICONS[step.icon];
+                return (
+                  <li key={step.title} className="step">
+                    <span className="step-num mono">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="icon-box small"><Icon aria-hidden="true" /></span>
+                    <h3>{t(step.title)}</h3>
+                    <p>{t(step.detail)}</p>
+                    {index < STEPS.length - 1 && <span className="step-link" aria-hidden="true" />}
+                  </li>
+                );
+              })}
+            </ol>
           </div>
         </section>
-      )}
 
-      <section id="how" className="scroll-mt-16 border-b border-border py-16 md:py-20">
-        <div className="shell grid overflow-hidden rounded-lg border border-border bg-card lg:grid-cols-[2fr_3fr]">
-          <div className="p-6 sm:p-10">
-            <Eyebrow>{t("site.how.kicker")}</Eyebrow>
-            <h2 className="flex gap-[1ch] text-h1"><span aria-hidden="true" className="text-go">❯</span><span>{t("site.how.title")}</span></h2>
-            <p className="mt-4 max-w-[54ch] text-sm leading-relaxed text-muted-foreground">{t("site.how.detail")}</p>
+        <section id="detect">
+          <div className="shell">
+            <div className="sec-head">
+              <span className="kicker">{t("site.landing.detectKicker")}</span>
+              <h2>{t("site.landing.detectTitle")}</h2>
+              <p>{t("site.landing.detectIntro")}</p>
+            </div>
+            <div className="detect-grid">
+              {DETECT.map((item) => (
+                <article key={item.code} className="detect-card">
+                  <span className="badge mono">{item.code}</span>
+                  <h3>{t(item.title)}</h3>
+                  <p>{t(item.detail)}</p>
+                </article>
+              ))}
+            </div>
           </div>
-          <ol className="border-t border-border lg:border-t-0 lg:border-s">
-            {STEPS.map((step) => (
-              <li key={step} className="grid grid-cols-[3rem_1fr] gap-2 border-b border-border px-6 py-5 last:border-b-0">
-                <span className="font-mono text-small text-muted-foreground">{String(step).padStart(2, "0")}</span>
-                <div>
-                  <h3 className="text-h4">{t(`site.how.step${step}.title` as Key)}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{t(`site.how.step${step}.detail` as Key)}</p>
+        </section>
+
+        <section id="evidence">
+          <div className="shell">
+            <div className="sec-head">
+              <span className="kicker">{t("site.landing.evKicker")}</span>
+              <h2>{t("site.landing.evTitle")}</h2>
+              <p>{t("site.landing.evIntro")}</p>
+            </div>
+            <div className="evidence-grid">
+              <article className="ev-card">
+                <div className="ev-card-top">
+                  <span className="label"><SearchIcon aria-hidden="true" /><span>{t("site.landing.diag")}</span></span>
+                  <span className="badge published">{t("site.landing.evCard1Badge")}</span>
                 </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+                <h3>{t("site.landing.evCard1Title")}</h3>
+                <div className="ev-items">
+                  {([1, 2, 3] as const).map((item) => (
+                    <div key={item} className="ev-row">
+                      <CheckIcon aria-hidden="true" />
+                      <span>{t(`site.landing.evCard1E${item}`)}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="conf-line">
+                  <span>{t("site.landing.evCard1ConfLabel")}</span>
+                  <strong className="badge medium">{t("site.landing.evCard1Conf")}</strong>
+                </div>
+                <div className="conf-bar"><span /></div>
+                <div className="rec">
+                  <strong>{t("site.landing.recLabel")}</strong>
+                  <span>{t("site.landing.evCard1Rec")}</span>
+                </div>
+              </article>
+              <article className="ev-card inconclusive">
+                <div className="ev-card-top">
+                  <span className="label"><SearchIcon aria-hidden="true" /><span>{t("site.landing.diag")}</span></span>
+                  <span className="badge inconclusive">{t("site.landing.evCard2Badge")}</span>
+                </div>
+                <h3>{t("site.landing.evCard2Title")}</h3>
+                <div className="ev-items">
+                  <div className="ev-row">
+                    <LayersIcon aria-hidden="true" />
+                    <span>{t("site.landing.evCard2Body")}</span>
+                  </div>
+                </div>
+                <div className="conf-line">
+                  <span>{t("site.landing.evCard1ConfLabel")}</span>
+                  <strong className="badge">{t("site.landing.evCard2Conf")}</strong>
+                </div>
+                <div className="conf-bar"><span /></div>
+                <div className="next">
+                  <strong>{t("site.landing.evCard2NextLabel")}</strong>
+                  <span>{t("site.landing.evCard2Next")}</span>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
 
-      <section className="border-b border-border py-16 md:py-20">
-        <div className="shell"><DeepCards t={t} locale={locale} /></div>
-      </section>
+        <section id="connects">
+          <div className="shell">
+            <div className="sec-head">
+              <span className="kicker">{t("site.landing.connectsKicker")}</span>
+              <h2>{t("site.landing.connectsTitle")}</h2>
+              <p>{t("site.landing.connectsIntro")}</p>
+            </div>
+            <div className="connect-grid">
+              <div className="connect-col">
+                <h3><DatabaseIcon aria-hidden="true" /><span>{t("site.landing.sourcesLabel")}</span></h3>
+                <div className="source-list">
+                  <div className="source-item">
+                    <span className="icon-box small"><DatabaseIcon aria-hidden="true" /></span>
+                    <div><strong>SAP</strong><span className="sub">{t("site.landing.srcSap")}</span></div>
+                  </div>
+                  <div className="source-item">
+                    <span className="icon-box small"><CloudIcon aria-hidden="true" /></span>
+                    <div><strong>{t("site.landing.srcSalesforce")}</strong></div>
+                  </div>
+                  <div className="source-item">
+                    <span className="icon-box small"><CloudIcon aria-hidden="true" /></span>
+                    <div><strong>{t("site.landing.srcGcp")}</strong></div>
+                  </div>
+                  <div className="source-item">
+                    <span className="icon-box small"><FileTextIcon aria-hidden="true" /></span>
+                    <div><strong>{t("site.landing.srcFiles")}</strong></div>
+                  </div>
+                </div>
+              </div>
+              <div className="connect-mid" aria-hidden="true">
+                <span className="line" />
+                <BrandMark className="size-11 rounded-[9px]" />
+                <span className="label">Soren</span>
+                <span className="line" />
+              </div>
+              <div className="connect-col">
+                <h3><ArrowRightIcon aria-hidden="true" /><span>{t("site.landing.outputsLabel")}</span></h3>
+                <div className="tags">
+                  {OUTPUTS.map((key) => <span key={key} className="tag">{t(key)}</span>)}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
-      {agents.length > 0 && <WorksWith t={t} locale={locale} mods={agents} />}
+        <section id="security">
+          <div className="shell">
+            <div className="sec-head">
+              <span className="kicker">{t("site.landing.secKicker")}</span>
+              <h2>{t("site.landing.secTitle")}</h2>
+              <p>{t("site.landing.secIntro")}</p>
+            </div>
+            <div className="sec-grid">
+              {SECURITY.map((item) => {
+                const Icon = ICONS[item.icon];
+                return (
+                  <article key={item.title} className="sec-card">
+                    <span className="icon-box small"><Icon aria-hidden="true" /></span>
+                    <div>
+                      <h3>{t(item.title)}</h3>
+                      <p>{t(item.detail)}</p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
 
-      <section id="downloads" className="scroll-mt-16 border-b border-border py-16 md:py-20">
-        <div className="shell">
-          <SectionHeading kicker={t("site.downloads.kicker")} title={t("site.downloads.title")} note={t("site.downloads.note")} />
-          <Downloads release={release} />
-          <MoreOptions t={t} locale={locale} />
-        </div>
-      </section>
+        <section id="plans">
+          <div className="shell">
+            <div className="sec-head" style={{ textAlign: "center", marginInline: "auto" }}>
+              <span className="kicker">{t("site.landing.plansKicker")}</span>
+              <h2>{t("site.landing.plansTitle")}</h2>
+            </div>
+            <div className="plan-card">
+              <p>{t("site.landing.plansBody")}</p>
+              <Link className="btn btn-accent" href="#demo">
+                <span>{t("site.landing.plansCta")}</span>
+                <ArrowRightIcon aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </section>
 
-      <PrivacyBand t={t} locale={locale} />
+        <section id="faq">
+          <div className="shell">
+            <div className="sec-head">
+              <span className="kicker">{t("site.landing.faqKicker")}</span>
+              <h2>{t("site.landing.faqTitle")}</h2>
+            </div>
+            <div className="faq">
+              {FAQS.map((item) => (
+                <details key={item.question} className="faq-item">
+                  <summary>
+                    <span>{t(item.question)}</span>
+                    <ChevronDownIcon className="chev" aria-hidden="true" />
+                  </summary>
+                  <div className="faq-body"><p>{t(item.answer)}</p></div>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
 
-      {/* O aviso das novidades fica fixo no pé da tela, por cima da página. */}
-      {current && toast.length > 0 && <ReleaseToast items={toast} version={current.version} href={newsHref} />}
-    </SitePage>
+        <section className="demo-section" id="demo">
+          <div className="shell demo-grid">
+            <div className="demo-copy">
+              <span className="kicker">{t("site.landing.demoKicker")}</span>
+              <h2>{t("site.landing.demoTitle")}</h2>
+              <p>{t("site.landing.demoBody")}</p>
+              <div className="demo-points">
+                <span><CheckIcon aria-hidden="true" /><span>{t("site.landing.heroNote1")}</span></span>
+                <span><CheckIcon aria-hidden="true" /><span>{t("site.landing.heroNote2")}</span></span>
+                <span><CheckIcon aria-hidden="true" /><span>{t("site.landing.sec1b")}</span></span>
+              </div>
+            </div>
+            <DemoForm />
+          </div>
+        </section>
+      </main>
+      <SiteFooter locale={locale} />
+    </div>
   );
 }

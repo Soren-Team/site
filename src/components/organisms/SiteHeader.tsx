@@ -1,61 +1,59 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/atoms";
 import { LanguageSelect } from "@/components/molecules";
-import { Button } from "@/components/ui/button";
 import { currentViewer } from "@/modules/auth/viewer";
+import { NAV } from "@/modules/landing/content";
 import { getT } from "@/modules/i18n/server";
 import { signOutAction } from "@/app/[locale]/actions";
 import { NotificationBell } from "./notifications/NotificationBell";
-import { MobileNav, type NavLink } from "./MobileNav";
+import { SiteMenu } from "./SiteMenu";
 import { ThemeToggle } from "./ThemeToggle";
 import { UserMenu } from "./UserMenu";
 
-/** A barra de cima, como o cabeçalho do app: a marca, os atalhos da página e
- * a conta. Do `lg` para cima os atalhos ficam na barra; abaixo, num menu. O
- * idioma e o tema moram aqui, em todas as páginas, no fim da barra.
- * Quem entrou vê a própria foto com o ponto de conectado, e o menu dela leva
- * ao painel (onde também mora a Administração, para o admin), à conta e a
- * sair. */
+const OUTLINE = "inline-flex h-9 items-center justify-center rounded-md border border-border px-3 text-sm font-medium transition-colors hover:bg-secondary";
+const PRIMARY = "inline-flex h-9 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90";
+const NAV_LINK = "rounded-md px-2.5 py-1.5 text-[13.5px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground";
+
+/** The Soren header used on the landing and product pages: brand, the landing
+ * sections when on the home page, and the account actions. */
 export async function SiteHeader({ locale }: { locale: string }) {
   const t = await getT(locale);
   const viewer = await currentViewer();
   const home = `/${locale}`;
-  const link = "rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground";
-  const links: NavLink[] = [
-    { href: `${home}#features`, label: t("site.nav.features") },
-    { href: `${home}#downloads`, label: t("site.nav.downloads") },
-    { href: `${home}/plans`, label: t("site.nav.plans") },
-    { href: `${home}/docs`, label: t("site.nav.docs") },
-    { href: `${home}/mods`, label: t("site.nav.mods") },
-    { href: `${home}/releases`, label: t("site.nav.releases") },
-  ];
+  const links = NAV.map((item) => ({ href: `${home}${item.href}`, label: t(item.label) }));
+  const actions = viewer
+    ? [{ href: `${home}/dashboard`, label: t("site.nav.dashboard") }]
+    : [
+        { href: `${home}/login`, label: t("site.nav.signIn") },
+        { href: `${home}#demo`, label: t("site.landing.request"), primary: true },
+      ];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
-      <div className="shell flex min-h-14 items-center justify-between gap-3">
-        <Link href={home} aria-label={t("site.nav.home")} className="flex items-center gap-2.5 font-semibold">
-          <BrandMark className="size-7 text-sm" />
+    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
+      <div className="shell flex min-h-[62px] items-center gap-4">
+        <Link href={home} aria-label={t("site.nav.home")} className="flex shrink-0 items-center gap-2.5 text-[17px] font-semibold tracking-tight">
+          <BrandMark className="size-8" />
           <span>Soren</span>
         </Link>
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <nav aria-label={t("site.nav.label")} className="hidden items-center gap-1 lg:flex">
-            {links.map((item) => <Link key={item.href} className={link} href={item.href}>{item.label}</Link>)}
-          </nav>
+        <nav aria-label={t("site.nav.label")} className="mx-auto hidden items-center gap-0.5 min-[861px]:flex">
+          {links.map((item) => <Link key={item.href} href={item.href} className={NAV_LINK}>{item.label}</Link>)}
+        </nav>
+        <div className="ms-auto flex shrink-0 items-center gap-1.5 min-[861px]:ms-0">
           {viewer && <NotificationBell />}
           {viewer ? (
             <UserMenu name={viewer.name} email={viewer.email} photo={viewer.photo} signOut={signOutAction.bind(null, locale)} />
           ) : (
             <>
-              <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex"><Link href={`${home}/login`}>{t("site.nav.signIn")}</Link></Button>
-              <Button asChild size="sm"><Link href={`${home}/register`}>{t("site.nav.signUp")}</Link></Button>
+              <Link href={actions[0].href} className={`${OUTLINE} max-[860px]:hidden`}>{actions[0].label}</Link>
+              <Link href={actions[1].href} className={`${PRIMARY} max-[860px]:hidden`}>{actions[1].label}</Link>
             </>
           )}
-          {/* O idioma e o tema no fim da barra, à direita; no celular, o menu
-              continua sendo o último. */}
-          <span aria-hidden="true" className="mx-1 hidden h-5 w-px bg-border lg:block" />
           <LanguageSelect compact side="bottom" />
           <ThemeToggle />
-          <MobileNav links={links} extra={viewer ? undefined : [{ href: `${home}/login`, label: t("site.nav.signIn") }]} />
+          <SiteMenu links={links} actions={viewer ? actions : [
+            { href: `${home}/login`, label: t("site.nav.signIn") },
+            { href: `${home}#demo`, label: t("site.landing.request"), primary: true },
+          ]} />
         </div>
       </div>
     </header>
