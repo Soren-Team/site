@@ -3311,6 +3311,49 @@ export interface components {
       /** Latency P95 Ms */
       latency_p95_ms: number | null;
     };
+    /** SignalSettings */
+    SignalSettings: {
+      /** Connector */
+      connector: components["schemas"]["SignalConnectorStatus"] | null;
+      /** Items */
+      items: components["schemas"]["SignalSettingItem"][];
+    };
+    /** SignalConnectorStatus */
+    SignalConnectorStatus: {
+      /** Id */
+      id: string;
+      /** Status */
+      status: string;
+      /**
+       * Last Sync At
+       * Format: date-time
+       */
+      last_sync_at: string | null;
+      /**
+       * Read Until
+       * Format: date-time
+       */
+      read_until: string | null;
+      /** Reading */
+      reading: boolean;
+    };
+    /** SignalSettingItem */
+    SignalSettingItem: {
+      /** Kind */
+      kind: string;
+      /** Enabled */
+      enabled: boolean;
+      /** Customized */
+      customized: boolean;
+      /** Params */
+      params: {
+        [key: string]: number;
+      };
+      /** Defaults */
+      defaults: {
+        [key: string]: number;
+      };
+    };
     /** IngestionResult */
     IngestionResult: {
       /** Accepted */

@@ -80,3 +80,98 @@ export const DEFAULT_OFF_KINDS: readonly string[] = ["stopped", "volume"];
 export function volumeHasRange(params: Record<string, number>): boolean {
   return (params.min_requests ?? 0) > 0 || (params.max_requests ?? 0) > 0;
 }
+
+/** The connector state the signal-settings screen shows on top: the distinction between "the
+ * service stopped" and "the connector stopped reading" (spec 4.1). */
+export interface SignalConnectorStatus {
+  id: string;
+  status: string;
+  last_sync_at: string | null;
+  read_until: string | null;
+  reading: boolean;
+}
+
+export interface SignalSettingItem {
+  kind: string;
+  enabled: boolean;
+  customized: boolean;
+  params: Record<string, number>;
+  defaults: Record<string, number>;
+}
+
+export interface SignalSettings {
+  connector: SignalConnectorStatus | null;
+  items: SignalSettingItem[];
+}
+
+/** The form fields of each kind, with the range the API accepts (spec 4.2). The volume bounds
+ * have no range in the spec: the site accepts 1 to 100000, like the other request counts. */
+export interface SignalParamField {
+  name: string;
+  min: number;
+  max: number;
+}
+
+export const SIGNAL_PARAM_FIELDS: Record<string, SignalParamField[]> = {
+  latency: [
+    { name: "p95_ms", min: 100, max: 600000 },
+    { name: "minutes", min: 5, max: 120 },
+    { name: "min_requests", min: 1, max: 100000 },
+  ],
+  errors: [
+    { name: "threshold_pct", min: 1, max: 100 },
+    { name: "minutes", min: 5, max: 120 },
+    { name: "min_requests", min: 1, max: 10000 },
+  ],
+  timeout: [
+    { name: "count", min: 1, max: 1000 },
+    { name: "minutes", min: 5, max: 120 },
+  ],
+  stopped: [
+    { name: "minutes", min: 15, max: 1440 },
+  ],
+  volume: [
+    { name: "min_requests", min: 1, max: 100000 },
+    { name: "max_requests", min: 1, max: 100000 },
+    { name: "minutes", min: 5, max: 1440 },
+  ],
+};
+
+export const paramKey = (name: string) => `site.doctor.signal.param.${name}` as Key;
+
+/** A whole number inside the field range; empty or junk means "not informed" and is not an
+ * error here (a kind that needs the value blocks the save instead). */
+export function parseParamValue(raw: string, field: SignalParamField): number | null {
+  if (raw.trim() === "") return null;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < field.min || value > field.max) return null;
+  return value;
+}
+
+/** What the screen refuses before calling the API: a field outside its range, a volume range
+ * backwards, or volume without any bound. Returns the offending field names. */
+export function validateSignalParams(kind: string, params: Record<string, number>): string[] {
+  const invalid: string[] = [];
+  const fields = SIGNAL_PARAM_FIELDS[kind] ?? [];
+  for (const field of fields) {
+    const value = params[field.name];
+    if (value === undefined) continue;
+    if (!Number.isInteger(value) || value < field.min || value > field.max) invalid.push(field.name);
+  }
+  if (kind === "volume") {
+    if (!volumeHasRange(params)) invalid.push("min_requests");
+    const { min_requests: min, max_requests: max } = params;
+    if (min !== undefined && max !== undefined && min >= max) invalid.push("max_requests");
+  }
+  return invalid;
+}
+
+/** The params filled from the fields of the kind: only declared names, only whole numbers. */
+export function buildSignalParams(kind: string, values: Record<string, string>): Record<string, number> {
+  const params: Record<string, number> = {};
+  for (const field of SIGNAL_PARAM_FIELDS[kind] ?? []) {
+    const value = parseParamValue(values[field.name] ?? "", field);
+    if (value !== null) params[field.name] = value;
+  }
+  return params;
+}
