@@ -38,6 +38,7 @@ const ALLOW_ALL = [
 /** Translation data: the text is data, but the file name is still code. */
 const SKIP_TEXT = [
   /(^|\/)src\/modules\/i18n\/messages\//, // the site translations
+  /(^|\/)src\/modules\/doctor\/contracts\.gen\.ts$/, // generated from the backend OpenAPI: the descriptions there are the backend's text
   /(^|\/)scripts\/check-english\.mjs$/, // this file's data IS Portuguese: the word lists
   /(^|\/)supabase\/.*\/i18n\//,
   /(^|\/)migrations\/.*i18n/,
