@@ -4,7 +4,7 @@ import { ptBR } from "@/modules/i18n/messages/pt-BR";
 import { categoryKey } from "./labels";
 import { evidenceKind } from "./diagnosis";
 import { originKey } from "./labels";
-import { chartUnit, formatSignalValue, kindKey, pointValue, seriesRows, volumeHasRange, type SignalPoint } from "./signals";
+import { chartUnit, formatSignalValue, kindKey, pointValue, pointsInOrder, volumeHasRange, type SignalPoint } from "./signals";
 
 /** Example payloads in the shape of the B5 contract (spec section 7.1), marked as examples:
  * the OpenAPI of the backend PR replaces them when it lands. */
@@ -71,7 +71,7 @@ describe("signal series", () => {
 
   it("the series reads in bucket order, whatever the API returned", () => {
     const later = { ...examplePoint, bucket_start: "2026-12-17T12:05:00Z" };
-    expect(seriesRows([later, examplePoint]).map((point) => point.bucket_start)).toEqual([examplePoint.bucket_start, later.bucket_start]);
+    expect(pointsInOrder([later, examplePoint]).map((point) => point.bucket_start)).toEqual([examplePoint.bucket_start, later.bucket_start]);
   });
 });
 

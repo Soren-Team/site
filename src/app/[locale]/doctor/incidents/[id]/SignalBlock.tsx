@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { kindKey, formatSignalValue, pointValue, seriesRows, chartUnit, type SignalDetail } from "@/modules/doctor/signals";
+import { kindKey, formatSignalValue, pointValue, pointsInOrder, chartUnit, type SignalDetail } from "@/modules/doctor/signals";
 import { utcDateTime } from "@/modules/doctor/labels";
 import { getT } from "@/modules/i18n/server";
 import { SignalChart } from "./SignalChart";
@@ -10,7 +10,7 @@ import { SignalChart } from "./SignalChart";
 export async function SignalBlock({ locale, signal }: { locale: string; signal: SignalDetail }) {
   const t = await getT(locale);
   const kind = kindKey(signal.kind);
-  const points = seriesRows(signal.series);
+  const points = pointsInOrder(signal.series);
   const values = points.map((point) => pointValue(signal.kind, point));
   const unit = t(chartUnit(signal.kind));
   const observed = formatSignalValue(locale, signal.unit, signal.observed);
