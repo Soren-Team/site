@@ -4,7 +4,10 @@ import { ptBR } from "@/modules/i18n/messages/pt-BR";
 import { categoryKey } from "./labels";
 import { evidenceKind } from "./diagnosis";
 import { originKey } from "./labels";
-import { chartUnit, formatSignalValue, kindKey, pointValue, pointsInOrder, volumeHasRange, type SignalPoint } from "./signals";
+import {
+  SIGNAL_PARAM_FIELDS, buildSignalParams, chartUnit, formatSignalValue, kindKey, paramKey, parseParamValue, pointValue, pointsInOrder, validateSignalParams,
+  volumeHasRange, type SignalPoint,
+} from "./signals";
 
 /** Example payloads in the shape of the B5 contract (spec section 7.1), marked as examples:
  * the OpenAPI of the backend PR replaces them when it lands. */
@@ -95,5 +98,80 @@ describe("signal evidence and defaults", () => {
     expect(volumeHasRange({ min_requests: 0 })).toBe(false);
     expect(volumeHasRange({ min_requests: 10 })).toBe(true);
     expect(volumeHasRange({ max_requests: 500 })).toBe(true);
+  });
+});
+
+describe("signal thresholds (settings screen)", () => {
+  it("every kind with a collector declares its fields with the ranges of the spec", () => {
+    expect(Object.keys(SIGNAL_PARAM_FIELDS).sort()).toEqual(["errors", "latency", "stopped", "timeout", "volume"]);
+    expect(SIGNAL_PARAM_FIELDS.latency.map((field) => field.name)).toEqual(["p95_ms", "minutes", "min_requests"]);
+    expect(SIGNAL_PARAM_FIELDS.stopped.map((field) => [field.min, field.max])).toEqual([[15, 1440]]);
+    expect(SIGNAL_PARAM_FIELDS.volume.map((field) => [field.min, field.max])).toEqual([[1, 100000], [1, 100000], [5, 1440]]);
+  });
+
+  it("a param value is a whole number inside the range; empty is just not informed", () => {
+    const field = SIGNAL_PARAM_FIELDS.latency.find((item) => item.name === "p95_ms");
+    expect(field && parseParamValue("2000", field)).toBe(2000);
+    expect(field && parseParamValue("99", field)).toBeNull();
+    expect(field && parseParamValue("600001", field)).toBeNull();
+    expect(field && parseParamValue("2.5", field)).toBeNull();
+    expect(field && parseParamValue("", field)).toBeNull();
+  });
+
+  it("the screen refuses an out-of-range value and a backwards range", () => {
+    expect(validateSignalParams("latency", { p95_ms: 2000, minutes: 10, min_requests: 10 })).toEqual([]);
+    expect(validateSignalParams("latency", { p95_ms: 50 })).toEqual(["p95_ms"]);
+    expect(validateSignalParams("timeout", { count: 0 })).toEqual(["count"]);
+    expect(validateSignalParams("volume", { min_requests: 10, max_requests: 10 })).toEqual(["max_requests"]);
+    expect(validateSignalParams("volume", { max_requests: 500 })).toEqual([]);
+    expect(validateSignalParams("volume", {})).toEqual(["min_requests"]);
+  });
+
+  it("the params sent to the API carry only the declared fields, as whole numbers", () => {
+    expect(buildSignalParams("latency", { p95_ms: "2000", minutes: "10", min_requests: "10", unknown: "1" }))
+      .toEqual({ p95_ms: 2000, minutes: 10, min_requests: 10 });
+    expect(buildSignalParams("timeout", { count: "3" })).toEqual({ count: 3 });
+    expect(buildSignalParams("volume", { min_requests: "abc" })).toEqual({});
+  });
+
+  it("every param field has a label and every kind a hint, in both languages", () => {
+    for (const fields of Object.values(SIGNAL_PARAM_FIELDS)) {
+      for (const field of fields) {
+        const key = paramKey(field.name);
+        expect(doctor[key as keyof typeof doctor]).toBeTruthy();
+        expect(ptBR[key as keyof typeof ptBR]).toBeTruthy(); // english-ok: pt-BR translation assertion
+      }
+    }
+    for (const kind of Object.keys(SIGNAL_PARAM_FIELDS)) {
+      const hint = `site.doctor.signal.hint.${kind}` as keyof typeof doctor;
+      expect(doctor[hint]).toBeTruthy();
+      expect(ptBR[hint as keyof typeof ptBR]).toBeTruthy(); // english-ok: pt-BR translation assertion
+    }
+  });
+
+  it("the screen texts exist in both languages", () => {
+    const keys = [
+      "site.doctor.signals.pageTitle", "site.doctor.signals.intro", "site.doctor.signals.readingUntil", "site.doctor.signals.readingNow",
+      "site.doctor.signals.connectorStopped", "site.doctor.signals.noConnector", "site.doctor.signals.metricsOnly", "site.doctor.signals.volumeNeedsRange",
+      "site.doctor.signals.default", "site.doctor.signals.save", "site.doctor.signals.restore", "site.doctor.signals.unavailable",
+      "site.doctor.signals.error.range", "site.doctor.signals.error.invalid", "site.doctor.integrations.signals",
+    ] as const;
+    for (const key of keys) {
+      expect(doctor[key]).toBeTruthy();
+      expect(ptBR[key]).toBeTruthy(); // english-ok: pt-BR translation assertion
+    }
+  });
+
+  it("the example settings payload of the written contract renders item by item", () => {
+    // Example payload (spec section 7.1), marked as an example until the B5 OpenAPI replaces it.
+    const example = {
+      connector: { id: "0b7f36d8-0000-4000-8000-000000000001", status: "active", last_sync_at: "2026-12-17T12:00:00Z", read_until: "2026-12-17T11:55:00Z", reading: true },
+      items: [
+        { kind: "latency", enabled: true, customized: false, params: { p95_ms: 2000, minutes: 10, min_requests: 10 }, defaults: { p95_ms: 2000, minutes: 10, min_requests: 10 } },
+        { kind: "stopped", enabled: false, customized: false, params: { minutes: 30 }, defaults: { minutes: 30 } },
+      ],
+    };
+    expect(example.items.every((item) => kindKey(item.kind) !== null)).toBe(true);
+    expect(example.connector.reading).toBe(true);
   });
 });

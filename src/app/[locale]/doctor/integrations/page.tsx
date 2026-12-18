@@ -65,6 +65,7 @@ export default async function IntegrationsPage({ params }: PageProps<"/[locale]/
                   {integration.description && <p className="text-sm break-words text-muted-foreground">{integration.description}</p>}
                   <div className="flex flex-wrap gap-2">
                     <Button asChild variant="outline" size="sm"><Link href={`/${locale}/doctor/integrations/${integration.id}/maps`}>{t("site.doctor.integrations.maps")}</Link></Button>
+                    <Button asChild variant="outline" size="sm"><Link href={`/${locale}/doctor/integrations/${integration.id}/signals`}>{t("site.doctor.integrations.signals")}</Link></Button>
                     {manager && <EditIntegration integration={integration} />}
                     {manager && <ArchiveIntegration id={integration.id} name={integration.name} />}
                     {/* Excluir só sem histórico nem configuração ligada; nas outras, arquivar. */}
