@@ -77,7 +77,7 @@ export async function SignalBlock({ locale, signal }: { locale: string; signal: 
                     <td className="py-1 pe-3">{point.request_count}</td>
                     <td className="py-1 pe-3">{point.error_count ?? 0}</td>
                     <td className="py-1 pe-3">{point.timeout_count ?? 0}</td>
-                    <td className="py-1 pe-3">{point.latency_p95_ms === null ? "—" : formatSignalValue(locale, "ms", point.latency_p95_ms)}</td>
+                    <td className="py-1 pe-3">{point.latency_p95_ms == null ? "—" : formatSignalValue(locale, "ms", point.latency_p95_ms)}</td>
                   </tr>
                 ))}
               </tbody>
