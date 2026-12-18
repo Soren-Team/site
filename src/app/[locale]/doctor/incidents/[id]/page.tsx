@@ -9,7 +9,7 @@ import { readIncident } from "@/modules/doctor/details";
 import { ticketProviders } from "@/modules/doctor/reports";
 import { comparedWith, isActive, reviewable, shownVersion } from "@/modules/doctor/diagnosis";
 import {
-  durationText, environmentKey, isOperator, utcDateTime, executionStatusKey, executionTitle, incidentCode, severityKey, severityVariant, statusKey, statusVariant,
+  durationText, environmentKey, isOperator, utcDateTime, executionStatusKey, executionTitle, incidentCode, originKey, severityKey, severityVariant, statusKey, statusVariant,
 } from "@/modules/doctor/labels";
 import type { Key } from "@/modules/i18n";
 import { getT } from "@/modules/i18n/server";
@@ -22,6 +22,7 @@ import {
 } from "./Diagnosis";
 import { IncidentControls } from "./IncidentControls";
 import { NewDiagnosis } from "./NewDiagnosis";
+import { SignalBlock } from "./SignalBlock";
 import { TicketCard } from "./TicketCard";
 import { PromoteButton, ReviewControls } from "./ReviewControls";
 
@@ -75,6 +76,8 @@ export default async function IncidentPage({ params, searchParams }: PageProps<"
   const when = (iso: string) => utcDateTime(locale, iso);
   const duration = (ms: number) => durationText(t, locale, ms);
   const who = (actor: string | null) => (actor === null ? t("site.doctor.incident.platform") : actor === me.id ? t("site.doctor.incident.you") : t("site.doctor.incident.member"));
+  // Incidente por sinal de métrica: sem Execuções (a origem é o Monitoring, não o log).
+  const signal = incident !== null && incident.origin === "signal" && incident.signal ? incident.signal : null;
 
   return (
     <DoctorShell locale={locale} active={access.active} current="incidents">
@@ -88,11 +91,12 @@ export default async function IncidentPage({ params, searchParams }: PageProps<"
               <Badge variant={severityVariant(incident.severity)}>{label(severityKey(incident.severity), incident.severity)}</Badge>
               <Badge variant={statusVariant(incident.status)}>{label(statusKey(incident.status), incident.status)}</Badge>
               <Badge variant="outline">{incident.integration_name} · {label(environmentKey(incident.environment), incident.environment)}</Badge>
+              {signal && <Badge variant="secondary">{label(originKey(incident.origin), incident.origin)}</Badge>}
             </div>
             <PageHeading title={`${incidentCode(incident.number)} · ${incident.title}`} />
           </div>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            <dt className="text-muted-foreground">{t("site.doctor.dashboard.executions")}</dt><dd>{new Intl.NumberFormat(locale).format(incident.execution_count)}</dd>
+            {!signal && <><dt className="text-muted-foreground">{t("site.doctor.dashboard.executions")}</dt><dd>{new Intl.NumberFormat(locale).format(incident.execution_count)}</dd></>}
             <dt className="text-muted-foreground">{t("site.doctor.incident.first")}</dt><dd>{when(incident.first_seen_at)}</dd>
             <dt className="text-muted-foreground">{t("site.doctor.incident.last")}</dt><dd>{when(incident.last_seen_at)}</dd>
             <dt className="text-muted-foreground">{t("site.doctor.incident.rule")}</dt><dd className="font-mono text-xs leading-5">{incident.rule_version} · {incident.rule_code}</dd>
@@ -102,6 +106,7 @@ export default async function IncidentPage({ params, searchParams }: PageProps<"
           {incident.status === "resolved" && incident.resolution_note && (
             <p className="rounded-lg border border-success/30 bg-success/10 px-4 py-3 text-sm"><strong>{t("site.doctor.incident.resolution")}</strong> {incident.resolution_note}</p>
           )}
+          {signal && <SignalBlock locale={locale} signal={signal} />}
           <div className="flex flex-wrap gap-2">
             {operator && <NewDiagnosis incidentId={incident.id} />}
             <Button asChild variant="outline"><Link href={`/${locale}/doctor/incidents/${incident.id}/report`}>{t("site.doctor.report.title")}</Link></Button>
@@ -151,21 +156,23 @@ export default async function IncidentPage({ params, searchParams }: PageProps<"
               </ul>
             </section>
 
-            <section aria-labelledby="doctor-executions" className="grid content-start gap-2">
-              <h2 id="doctor-executions" className="text-sm font-medium">{t("site.doctor.incident.executions")}</h2>
-              <ul className="grid gap-2">
-                {incident.executions.map((execution) => (
-                  <li key={execution.id}>
-                    <Link href={`/${locale}/doctor/executions/${execution.id}`} className="grid gap-1 rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:bg-secondary/40">
-                      <span className="truncate font-mono text-xs">{executionTitle(execution.id, execution.correlation_keys) ?? t("site.doctor.incident.execution", { id: execution.id.slice(0, 8) })}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {label(executionStatusKey(execution.status), execution.status)} · {duration(execution.duration_ms)} · {when(execution.first_event_at)}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            {!signal && (
+              <section aria-labelledby="doctor-executions" className="grid content-start gap-2">
+                <h2 id="doctor-executions" className="text-sm font-medium">{t("site.doctor.incident.executions")}</h2>
+                <ul className="grid gap-2">
+                  {incident.executions.map((execution) => (
+                    <li key={execution.id}>
+                      <Link href={`/${locale}/doctor/executions/${execution.id}`} className="grid gap-1 rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:bg-secondary/40">
+                        <span className="truncate font-mono text-xs">{executionTitle(execution.id, execution.correlation_keys) ?? t("site.doctor.incident.execution", { id: execution.id.slice(0, 8) })}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {label(executionStatusKey(execution.status), execution.status)} · {duration(execution.duration_ms)} · {when(execution.first_event_at)}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             {incident.history.length > 0 && (
               <section aria-labelledby="doctor-history" className="grid content-start gap-2">

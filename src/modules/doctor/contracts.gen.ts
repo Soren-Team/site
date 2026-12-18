@@ -3090,6 +3090,13 @@ export interface components {
        * @default false
        */
       promotable: boolean;
+      /**
+       * Origin
+       * @enum {string}
+       */
+      origin: "executions" | "signal";
+      /** Signal */
+      signal?: components["schemas"]["IncidentSignal"] | null;
     };
     /** IncidentExecution */
     IncidentExecution: {
@@ -3247,6 +3254,62 @@ export interface components {
       assignee_id: string | null;
       /** Resolved At */
       resolved_at: string | null;
+      /**
+       * Origin
+       * @enum {string}
+       */
+      origin: "executions" | "signal";
+    };
+    /** IncidentSignal */
+    IncidentSignal: {
+      /** Kind */
+      kind: string;
+      /** App Type */
+      app_type: string;
+      /** Service */
+      service: string;
+      /** Window Minutes */
+      window_minutes: number;
+      /** Threshold */
+      threshold: number;
+      /** Unit */
+      unit: string;
+      /** Observed */
+      observed: number;
+      /** Peak */
+      peak: number;
+      /**
+       * First Breach At
+       * Format: date-time
+       */
+      first_breach_at: string;
+      /**
+       * Last Breach At
+       * Format: date-time
+       */
+      last_breach_at: string;
+      /** Series */
+      series: components["schemas"]["IncidentSignalPoint"][];
+    };
+    /** IncidentSignalPoint */
+    IncidentSignalPoint: {
+      /**
+       * Bucket Start
+       * Format: date-time
+       */
+      bucket_start: string;
+      /** Bucket Seconds */
+      bucket_seconds: number;
+      /** Request Count */
+      request_count: number;
+      /** Error Count */
+      error_count: number | null;
+      /** Timeout Count */
+      timeout_count: number | null;
+      /** Latency P50 Ms */
+      latency_p50_ms: number | null;
+      /** Latency P95 Ms */
+      latency_p95_ms: number | null;
     };
     /** IngestionResult */
     IngestionResult: {

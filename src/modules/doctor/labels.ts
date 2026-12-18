@@ -12,7 +12,11 @@ export const PERIODS = ["24h", "7d", "30d"] as const;
 export const CATEGORIES = [
   "TIMEOUT", "AUTH", "RATE_LIMIT", "VALIDATION", "BUSINESS_REJECTION", "DUPLICATE", "PENDING_CONFIRMATION",
   "DIVERGENCE", "SAP_LOCK", "IDOC_ERROR", "SAP_AUTHORIZATION", "MASTER_DATA", "UNCLASSIFIED",
+  "SIGNAL_LATENCY", "SIGNAL_ERRORS", "SIGNAL_TIMEOUT", "SIGNAL_STOPPED", "SIGNAL_VOLUME", "SIGNAL_BACKLOG",
 ] as const;
+
+export const ORIGINS = ["executions", "signal"] as const;
+export const originKey = (origin: string) => keyOf(ORIGINS, "site.doctor.incident.origin", origin);
 
 function keyOf<T extends string>(known: readonly T[], prefix: string, value: string): Key | null {
   return (known as readonly string[]).includes(value) ? (`${prefix}.${value}` as Key) : null;
