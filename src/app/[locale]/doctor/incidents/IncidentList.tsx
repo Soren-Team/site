@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Schemas } from "@/modules/doctor/api";
-import { ageParts, environmentKey, incidentCode, severityKey, severityVariant, statusKey, statusVariant } from "@/modules/doctor/labels";
+import { ageParts, categoryKey, environmentKey, incidentCode, originKey, severityKey, severityVariant, statusKey, statusVariant } from "@/modules/doctor/labels";
 import { useHref, useLocale, useT } from "@/modules/i18n";
 import { findIncidents, type IncidentFilters } from "./actions";
 
@@ -71,6 +71,8 @@ function IncidentCard({ item }: { item: IncidentSummary }) {
   const severity = severityKey(item.severity);
   const status = statusKey(item.status);
   const environment = environmentKey(item.environment);
+  const category = categoryKey(item.category);
+  const origin = originKey(item.origin);
   return (
     <Link href={href(`/doctor/incidents/${item.id}`)} aria-label={`${code} ${item.title}`}
       className="grid gap-1.5 rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:bg-secondary/40">
@@ -80,7 +82,8 @@ function IncidentCard({ item }: { item: IncidentSummary }) {
       </span>
       <span className="text-sm font-medium break-words">{item.title}</span>
       <span className="flex flex-wrap gap-1.5">
-        <Badge variant="outline" mono>{item.category} · {item.rule_code}</Badge>
+        {origin && item.origin === "signal" && <Badge variant="secondary">{t(origin)}</Badge>}
+        <Badge variant="outline" mono>{category ? t(category) : item.category} · {item.rule_code}</Badge>
         <Badge variant={statusVariant(item.status)}>{status ? t(status) : item.status}</Badge>
       </span>
       <span className="text-xs text-muted-foreground">
