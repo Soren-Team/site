@@ -74,6 +74,72 @@ export function gcloudCommands(project: string): string[] {
   ];
 }
 
+/** The Monitoring wizard (provider `gcp_monitoring`): metrics instead of logs. The draft (without
+ * the credential) follows the same sessionStorage rule as the logs one. */
+export const GCP_MONITORING_DRAFT_KEY = "doctor:connector-gcp-monitoring";
+
+/** The aggregation window: 5 or 15 minutes (`bucket_seconds` in the connector config). */
+export const MONITORING_WINDOWS = [300, 900] as const;
+
+export interface GcpMonitoringDraft {
+  step: 1 | 2 | 3 | 4;
+  name: string;
+  project_id: string;
+  services: string;
+  bucket_seconds: (typeof MONITORING_WINDOWS)[number];
+  backfill_hours: 24 | 168;
+  integration_id: string;
+}
+
+export const EMPTY_GCP_MONITORING: GcpMonitoringDraft = {
+  step: 1, name: "", project_id: "", services: "", bucket_seconds: 300, backfill_hours: 24, integration_id: "",
+};
+
+/** A Cloud Run service name, the same rule as the connector (packages/connectors/.../gcp/connector.py). */
+const SERVICE = /^[a-z0-9][a-z0-9-]{0,62}$/;
+export const validService = (value: string) => SERVICE.test(value);
+
+export function buildGcpMonitoringConfig(draft: GcpMonitoringDraft): Record<string, unknown> {
+  const services = draft.services.split(",").map((service) => service.trim()).filter(Boolean);
+  return {
+    project_id: draft.project_id,
+    auth: "key",
+    ...(services.length > 0 && { services }),
+    bucket_seconds: draft.bucket_seconds,
+    backfill_hours: draft.backfill_hours,
+  };
+}
+
+/** Only known fields, with the right types; anything else starts over from zero. */
+export function readGcpMonitoringDraft(raw: string | null): GcpMonitoringDraft {
+  if (!raw) return EMPTY_GCP_MONITORING;
+  try {
+    const saved = JSON.parse(raw) as Partial<Record<keyof GcpMonitoringDraft, unknown>>;
+    const draft: GcpMonitoringDraft = { ...EMPTY_GCP_MONITORING };
+    for (const key of Object.keys(EMPTY_GCP_MONITORING) as (keyof GcpMonitoringDraft)[]) {
+      if (typeof saved[key] !== typeof EMPTY_GCP_MONITORING[key]) return EMPTY_GCP_MONITORING;
+      Object.assign(draft, { [key]: saved[key] });
+    }
+    // The project goes into copy and paste commands: past step 1, it has to be valid.
+    const valid = [1, 2, 3, 4].includes(draft.step) && [24, 168].includes(draft.backfill_hours)
+      && (MONITORING_WINDOWS as readonly number[]).includes(draft.bucket_seconds)
+      && (draft.project_id === "" ? draft.step === 1 : validProject(draft.project_id));
+    return valid ? draft : EMPTY_GCP_MONITORING;
+  } catch {
+    return EMPTY_GCP_MONITORING;
+  }
+}
+
+/** Read-only metrics: the same `soren-reader` account of the logs connector gains only
+ * `roles/monitoring.viewer`, and the same JSON key is pasted again into this connector. */
+export function gcloudMonitoringCommands(project: string): string[] {
+  const account = `soren-reader@${project}.iam.gserviceaccount.com`;
+  return [
+    `gcloud services enable monitoring.googleapis.com --project=${project}`,
+    `gcloud projects add-iam-policy-binding ${project} --member="serviceAccount:${account}" --role="roles/monitoring.viewer"`,
+  ];
+}
+
 /** Salesforce: a config só escolhe itens da allowlist (fontes, objeto __c e campos); nenhum
  * texto de SOQL sai daqui. */
 export const SALESFORCE_SOURCES = ["integration_log", "apex_log", "event_log_file"] as const;

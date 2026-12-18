@@ -8,6 +8,7 @@ import { getT } from "@/modules/i18n/server";
 import { requireDoctor } from "../../access";
 import { DoctorShell } from "../../DoctorShell";
 import { Unavailable, UnavailablePage } from "../../Unavailable";
+import { GcpMonitoringWizard } from "./GcpMonitoringWizard";
 import { GcpWizard } from "./GcpWizard";
 import { SalesforceWizard } from "./SalesforceWizard";
 import { listIntegrations } from "@/modules/doctor/lists";
@@ -19,11 +20,14 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/doctor/c
   return { title: `${t("site.doctor.wizard.title")} · ${t("site.doctor.name")}`, robots: { index: false } };
 }
 
-/** Tela 12: o assistente do Conector em 4 passos, do Google Cloud (padrão) ou do Salesforce (#37). */
+/** Tela 12: o assistente do Conector em 4 passos, do Google Cloud (padrão), do Google Cloud
+ * Monitoring ou do Salesforce (#37). */
 export default async function NewConnectorPage({ params, searchParams }: PageProps<"/[locale]/doctor/connectors/new">) {
   const [{ locale }, query] = await Promise.all([params, searchParams]);
   const salesforce = query.provider === "salesforce";
-  const access = await requireDoctor(locale, `/doctor/connectors/new${salesforce ? "?provider=salesforce" : ""}`);
+  const monitoring = query.provider === "gcp_monitoring";
+  const chosen = salesforce ? "salesforce" : monitoring ? "gcp_monitoring" : "gcp";
+  const access = await requireDoctor(locale, `/doctor/connectors/new${chosen === "gcp" ? "" : `?provider=${chosen}`}`);
   const t = await getT(locale);
   if (!access) return <UnavailablePage locale={locale} />;
   const back = <BackLink href={`/${locale}/doctor/connectors`}>{t("site.doctor.nav.connectors")}</BackLink>;
@@ -47,13 +51,16 @@ export default async function NewConnectorPage({ params, searchParams }: PagePro
     <>
       <PageHeading title={t("site.doctor.wizard.title")}>
         <LinkSegments label={t("site.doctor.wizard.provider")} options={[
-          { href: base, label: "Google Cloud", current: !salesforce },
+          { href: base, label: "Google Cloud", current: chosen === "gcp" },
+          { href: `${base}?provider=gcp_monitoring`, label: "Google Cloud Monitoring", current: monitoring },
           { href: `${base}?provider=salesforce`, label: "Salesforce", current: salesforce },
         ]} />
       </PageHeading>
       {salesforce
         ? <SalesforceWizard integrations={options} />
-        : <GcpWizard tenantId={access.active.id} integrations={options} />}
+        : monitoring
+          ? <GcpMonitoringWizard tenantId={access.active.id} integrations={options} />
+          : <GcpWizard tenantId={access.active.id} integrations={options} />}
     </>,
   );
 }

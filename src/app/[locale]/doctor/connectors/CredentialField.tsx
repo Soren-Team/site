@@ -23,7 +23,8 @@ export function CredentialField({ provider, auth, onChange }: { provider: string
   if (provider === "salesforce") return <SalesforceCredential onChange={onChange} />;
   const pair = credentialFields(provider, auth);
   if (pair) return <PairCredential names={pair} onChange={onChange} />;
-  if (provider !== "gcp") {
+  // The Google Cloud connectors (logs and Monitoring) read the same Service Account JSON key.
+  if (provider !== "gcp" && provider !== "gcp_monitoring") {
     return (
       <FormField label={t("site.doctor.credential.secret")} htmlFor="doctor-credential-secret">
         <Input id="doctor-credential-secret" type="password" autoComplete="off" required onChange={(event) => onChange(event.currentTarget.value || null)} />
