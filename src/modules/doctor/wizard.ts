@@ -66,11 +66,11 @@ export function readGcpDraft(raw: string | null): GcpDraft {
 
 /** Só leitura de logs: a Service Account não ganha nenhum outro papel no projeto do cliente. */
 export function gcloudCommands(project: string): string[] {
-  const account = `doctor-reader@${project}.iam.gserviceaccount.com`;
+  const account = `soren-reader@${project}.iam.gserviceaccount.com`;
   return [
-    `gcloud iam service-accounts create doctor-reader --project=${project} --display-name="Integration AI Doctor"`,
+    `gcloud iam service-accounts create soren-reader --project=${project} --display-name="Soren"`,
     `gcloud projects add-iam-policy-binding ${project} --member="serviceAccount:${account}" --role="roles/logging.viewer"`,
-    `gcloud iam service-accounts keys create doctor-reader.json --iam-account=${account}`,
+    `gcloud iam service-accounts keys create soren-reader.json --iam-account=${account}`,
   ];
 }
 

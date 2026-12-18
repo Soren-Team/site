@@ -43,8 +43,11 @@ describe("assistente de Conector", () => {
   it("os comandos dão à Service Account só leitura de logs", () => {
     const commands = gcloudCommands("acme-integracoes");
     expect(commands).toHaveLength(3);
+    expect(commands[0]).toContain("iam service-accounts create soren-reader");
+    expect(commands[0]).toContain('--display-name="Soren"');
     expect(commands[1]).toContain('--role="roles/logging.viewer"');
-    expect(commands.join(" ")).toContain("doctor-reader@acme-integracoes.iam.gserviceaccount.com");
+    expect(commands.join(" ")).toContain("soren-reader@acme-integracoes.iam.gserviceaccount.com");
+    expect(commands[2]).toContain("keys create soren-reader.json");
   });
 
   it("Salesforce: objeto __c e campos pela allowlist; nenhum texto de consulta", () => {
