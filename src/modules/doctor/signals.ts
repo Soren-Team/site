@@ -12,15 +12,16 @@ export const kindKey = (kind: string): Key | null =>
   (SIGNAL_KINDS as readonly string[]).includes(kind) ? (`site.doctor.signal.kind.${kind}` as Key) : null;
 
 /** One bucket of the incident series (the connector writes one point per service and window,
- * only when the Monitoring read returned a series). */
+ * only when the Monitoring read returned a series); the mirrors of the generated `SignalPoint`:
+ * an aggregate the connector did not produce is absent. */
 export interface SignalPoint {
   bucket_start: string;
   bucket_seconds: number;
-  request_count: number;
-  error_count: number | null;
-  timeout_count: number | null;
-  latency_p50_ms: number | null;
-  latency_p95_ms: number | null;
+  request_count?: number | null;
+  error_count?: number | null;
+  timeout_count?: number | null;
+  latency_p50_ms?: number | null;
+  latency_p95_ms?: number | null;
 }
 
 export interface SignalDetail {
@@ -41,9 +42,9 @@ export interface SignalDetail {
  * percentage of 5xx over requests, the others a count of requests. */
 export function pointValue(kind: string, point: SignalPoint): number {
   if (kind === "latency") return point.latency_p95_ms ?? 0;
-  if (kind === "errors") return point.request_count > 0 ? (100 * (point.error_count ?? 0)) / point.request_count : 0;
+  if (kind === "errors") return (point.request_count ?? 0) > 0 ? (100 * (point.error_count ?? 0)) / (point.request_count ?? 0) : 0;
   if (kind === "timeout") return point.timeout_count ?? 0;
-  return point.request_count;
+  return point.request_count ?? 0;
 }
 
 /** The y axis unit of the chart (a key part of the accessible description). */

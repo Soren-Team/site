@@ -1,7 +1,7 @@
 /**
- * Os tipos da API do Integration AI Doctor: cópia de
- * `packages/contracts/src/generated/api.ts` do JayV-Coder/jayv-doctor (gerado do OpenAPI de lá).
- * Não edite: quando a API mudar, copie o arquivo de novo.
+ * The types of the Soren API: copy of `packages/contracts/src/generated/api.ts` from the backend
+ * (generated from the OpenAPI there; copied from PR #153, B5). Do not edit: when the API
+ * changes, copy the file again.
  */
 
 export interface paths {
@@ -84,7 +84,7 @@ export interface paths {
     put?: never;
     /**
      * Enable Organization
-     * @description Ativa o Doctor numa Organização que já existe no jayv-coder (só o owner de lá).
+     * @description Ativa o Soren numa Organização que já existe no jayv-coder (só o owner de lá).
      */
     post: operations["enable_organization_api_v1_orgs__tenant_id__enable_post"];
     delete?: never;
@@ -262,6 +262,41 @@ export interface paths {
     /** Archive Integration */
     post: operations["archive_integration_api_v1_integrations__target__archive_post"];
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/integrations/{target}/signal-settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Signal Settings */
+    get: operations["get_signal_settings_api_v1_integrations__target__signal_settings_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/integrations/{target}/signal-settings/{kind}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Change Signal Setting */
+    put: operations["change_signal_setting_api_v1_integrations__target__signal_settings__kind__put"];
+    post?: never;
+    /** Reset Signal Setting */
+    delete: operations["reset_signal_setting_api_v1_integrations__target__signal_settings__kind__delete"];
     options?: never;
     head?: never;
     patch?: never;
@@ -700,7 +735,7 @@ export interface paths {
     };
     /**
      * Push Key
-     * @description Chave pública VAPID para o navegador assinar o push (`AID_VAPID_PUBLIC_KEY`).
+     * @description Chave pública VAPID para o navegador assinar o push (`SOREN_VAPID_PUBLIC_KEY`).
      */
     get: operations["push_key_api_v1_push_key_get"];
     put?: never;
@@ -2155,7 +2190,7 @@ export interface components {
     };
     /**
      * AvailableOrganization
-     * @description Organização do jayv-coder de quem pede, ainda sem o Doctor (ADR-0025): o owner a ativa.
+     * @description Organização do jayv-coder de quem pede, ainda sem o Soren (ADR-0025): o owner a ativa.
      */
     AvailableOrganization: {
       /** Id */
@@ -2656,7 +2691,7 @@ export interface components {
     };
     /**
      * EnabledOrganization
-     * @description O que o Doctor pede para ativar numa Organização que já existe: nome e identificador são
+     * @description O que o Soren pede para ativar numa Organização que já existe: nome e identificador são
      *     os do jayv-coder.
      */
     EnabledOrganization: {
@@ -2736,7 +2771,7 @@ export interface components {
        * Kind
        * @enum {string}
        */
-      kind: "event" | "raw_log" | "chunk" | "global_chunk" | "rule_match" | "enrichment";
+      kind: "event" | "raw_log" | "chunk" | "global_chunk" | "rule_match" | "enrichment" | "signal";
       /** Ref Id */
       ref_id: string | null;
       /** Event Timestamp */
@@ -2806,7 +2841,7 @@ export interface components {
     /**
      * ExecutionSearch
      * @description Busca no corpo, não na URL: o termo pode ser um número de pedido, e URL vai para os logs
-     *     do Cloud Run e do proxy. A Referência de negócio vira HMAC no servidor antes de consultar.
+     *     da API e do proxy. A Referência de negócio vira HMAC no servidor antes de consultar.
      */
     ExecutionSearch: {
       /** Q */
@@ -3075,6 +3110,12 @@ export interface components {
       assignee_id: string | null;
       /** Resolved At */
       resolved_at: string | null;
+      /**
+       * Origin
+       * @default executions
+       * @enum {string}
+       */
+      origin: "executions" | "signal";
       /** Resolution Note */
       resolution_note: string | null;
       /** Executions */
@@ -3090,13 +3131,7 @@ export interface components {
        * @default false
        */
       promotable: boolean;
-      /**
-       * Origin
-       * @enum {string}
-       */
-      origin: "executions" | "signal";
-      /** Signal */
-      signal?: components["schemas"]["IncidentSignal"] | null;
+      signal?: components["schemas"]["SignalSnapshot"] | null;
     };
     /** IncidentExecution */
     IncidentExecution: {
@@ -3256,103 +3291,10 @@ export interface components {
       resolved_at: string | null;
       /**
        * Origin
+       * @default executions
        * @enum {string}
        */
       origin: "executions" | "signal";
-    };
-    /** IncidentSignal */
-    IncidentSignal: {
-      /** Kind */
-      kind: string;
-      /** App Type */
-      app_type: string;
-      /** Service */
-      service: string;
-      /** Window Minutes */
-      window_minutes: number;
-      /** Threshold */
-      threshold: number;
-      /** Unit */
-      unit: string;
-      /** Observed */
-      observed: number;
-      /** Peak */
-      peak: number;
-      /**
-       * First Breach At
-       * Format: date-time
-       */
-      first_breach_at: string;
-      /**
-       * Last Breach At
-       * Format: date-time
-       */
-      last_breach_at: string;
-      /** Series */
-      series: components["schemas"]["IncidentSignalPoint"][];
-    };
-    /** IncidentSignalPoint */
-    IncidentSignalPoint: {
-      /**
-       * Bucket Start
-       * Format: date-time
-       */
-      bucket_start: string;
-      /** Bucket Seconds */
-      bucket_seconds: number;
-      /** Request Count */
-      request_count: number;
-      /** Error Count */
-      error_count: number | null;
-      /** Timeout Count */
-      timeout_count: number | null;
-      /** Latency P50 Ms */
-      latency_p50_ms: number | null;
-      /** Latency P95 Ms */
-      latency_p95_ms: number | null;
-    };
-    /** SignalSettings */
-    SignalSettings: {
-      /** Connector */
-      connector: components["schemas"]["SignalConnectorStatus"] | null;
-      /** Items */
-      items: components["schemas"]["SignalSettingItem"][];
-    };
-    /** SignalConnectorStatus */
-    SignalConnectorStatus: {
-      /** Id */
-      id: string;
-      /** Status */
-      status: string;
-      /**
-       * Last Sync At
-       * Format: date-time
-       */
-      last_sync_at: string | null;
-      /**
-       * Read Until
-       * Format: date-time
-       */
-      read_until: string | null;
-      /** Reading */
-      reading: boolean;
-    };
-    /** SignalSettingItem */
-    SignalSettingItem: {
-      /** Kind */
-      kind: string;
-      /** Enabled */
-      enabled: boolean;
-      /** Customized */
-      customized: boolean;
-      /** Params */
-      params: {
-        [key: string]: number;
-      };
-      /** Defaults */
-      defaults: {
-        [key: string]: number;
-      };
     };
     /** IngestionResult */
     IngestionResult: {
@@ -4362,6 +4304,113 @@ export interface components {
       /** Token */
       token: string;
     };
+    /** SignalConnectorState */
+    SignalConnectorState: {
+      /** Id */
+      id: string;
+      /** Status */
+      status: string;
+      /** Last Sync At */
+      last_sync_at: string | null;
+      /** Read Until */
+      read_until: string | null;
+      /** Reading */
+      reading: boolean;
+    };
+    /**
+     * SignalPoint
+     * @description Um ponto da série do sinal: um agregado do serviço num intervalo fechado.
+     */
+    SignalPoint: {
+      /**
+       * Bucket Start
+       * Format: date-time
+       */
+      bucket_start: string;
+      /** Bucket Seconds */
+      bucket_seconds: number;
+      /** Request Count */
+      request_count?: number | null;
+      /** Error Count */
+      error_count?: number | null;
+      /** Timeout Count */
+      timeout_count?: number | null;
+      /** Latency P50 Ms */
+      latency_p50_ms?: number | null;
+      /** Latency P95 Ms */
+      latency_p95_ms?: number | null;
+    };
+    /**
+     * SignalSettingChange
+     * @description O corpo do PUT de um sinal: liga/desliga e os parâmetros (validados na rota, com o
+     *     nome do campo no 422).
+     */
+    SignalSettingChange: {
+      /** Enabled */
+      enabled: boolean;
+      /** Params */
+      params?: {
+        [key: string]: number;
+      };
+    };
+    /** SignalSettingItem */
+    SignalSettingItem: {
+      /** Kind */
+      kind: string;
+      /** Enabled */
+      enabled: boolean;
+      /** Customized */
+      customized: boolean;
+      /** Params */
+      params: {
+        [key: string]: number;
+      };
+      /** Defaults */
+      defaults: {
+        [key: string]: number;
+      };
+    };
+    /** SignalSettings */
+    SignalSettings: {
+      connector: components["schemas"]["SignalConnectorState"] | null;
+      /** Items */
+      items: components["schemas"]["SignalSettingItem"][];
+    };
+    /**
+     * SignalSnapshot
+     * @description O retrato do sinal de um Incidente de sinal (entrega 8): o que foi medido e a série
+     *     (até 144 pontos) que sustenta o gráfico da tela.
+     */
+    SignalSnapshot: {
+      /** Kind */
+      kind: string;
+      /** App Type */
+      app_type: string;
+      /** Service */
+      service: string;
+      /** Window Minutes */
+      window_minutes: number;
+      /** Threshold */
+      threshold: number;
+      /** Unit */
+      unit: string;
+      /** Observed */
+      observed: number;
+      /** Peak */
+      peak: number;
+      /**
+       * First Breach At
+       * Format: date-time
+       */
+      first_breach_at: string;
+      /**
+       * Last Breach At
+       * Format: date-time
+       */
+      last_breach_at: string;
+      /** Series */
+      series: components["schemas"]["SignalPoint"][];
+    };
     /** SsoConfigIn */
     SsoConfigIn: {
       /** Metadata Url */
@@ -5283,6 +5332,110 @@ export interface operations {
       };
     };
   };
+  get_signal_settings_api_v1_integrations__target__signal_settings_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        authorization?: string | null;
+      };
+      path: {
+        target: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SignalSettings"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  change_signal_setting_api_v1_integrations__target__signal_settings__kind__put: {
+    parameters: {
+      query?: never;
+      header?: {
+        authorization?: string | null;
+        "idempotency-key"?: string | null;
+      };
+      path: {
+        target: string;
+        kind: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SignalSettingChange"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SignalSettingItem"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  reset_signal_setting_api_v1_integrations__target__signal_settings__kind__delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        authorization?: string | null;
+      };
+      path: {
+        target: string;
+        kind: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   list_mappings_api_v1_integrations__target__correlation_mappings_get: {
     parameters: {
       query?: never;
@@ -5872,8 +6025,8 @@ export interface operations {
       };
       header?: {
         authorization?: string | null;
-        "x-aid-timestamp"?: string | null;
-        "x-aid-signature"?: string | null;
+        "x-soren-timestamp"?: string | null;
+        "x-soren-signature"?: string | null;
       };
       path?: never;
       cookie?: never;
@@ -5912,8 +6065,8 @@ export interface operations {
       query?: never;
       header?: {
         authorization?: string | null;
-        "x-aid-timestamp"?: string | null;
-        "x-aid-signature"?: string | null;
+        "x-soren-timestamp"?: string | null;
+        "x-soren-signature"?: string | null;
       };
       path?: never;
       cookie?: never;
@@ -5945,8 +6098,8 @@ export interface operations {
       query?: never;
       header?: {
         authorization?: string | null;
-        "x-aid-timestamp"?: string | null;
-        "x-aid-signature"?: string | null;
+        "x-soren-timestamp"?: string | null;
+        "x-soren-signature"?: string | null;
       };
       path?: never;
       cookie?: never;
