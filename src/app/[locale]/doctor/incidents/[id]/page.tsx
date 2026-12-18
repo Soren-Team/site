@@ -76,7 +76,7 @@ export default async function IncidentPage({ params, searchParams }: PageProps<"
   const when = (iso: string) => utcDateTime(locale, iso);
   const duration = (ms: number) => durationText(t, locale, ms);
   const who = (actor: string | null) => (actor === null ? t("site.doctor.incident.platform") : actor === me.id ? t("site.doctor.incident.you") : t("site.doctor.incident.member"));
-  // Incidente por sinal de métrica: sem Execuções (a origem é o Monitoring, não o log).
+  // Metric-signal incident: without Executions, since the origin is Monitoring, not the logs.
   const signal = incident !== null && incident.origin === "signal" && incident.signal ? incident.signal : null;
 
   return (

@@ -66,11 +66,10 @@ export function formatSignalValue(locale: string, unit: string, value: number): 
 }
 
 /** The line and table of the series: the chart is a drawing, the table is the data. */
-export function seriesRows(series: SignalPoint[]): SignalPoint[] {
+export function pointsInOrder(series: SignalPoint[]): SignalPoint[] {
   return [...series].sort((a, b) => a.bucket_start.localeCompare(b.bucket_start));
 }
 
-export const MAX_SERIES_POINTS = 144;
 
 /** Signal kinds that stay OFF by default; the screen shows them off and says they need a
  * metrics connector reading (spec 4.2). */

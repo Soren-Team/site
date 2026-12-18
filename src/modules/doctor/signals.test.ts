@@ -5,7 +5,7 @@ import { categoryKey } from "./labels";
 import { evidenceKind } from "./diagnosis";
 import { originKey } from "./labels";
 import {
-  SIGNAL_PARAM_FIELDS, buildSignalParams, chartUnit, formatSignalValue, kindKey, paramKey, parseParamValue, pointValue, seriesRows, validateSignalParams,
+  SIGNAL_PARAM_FIELDS, buildSignalParams, chartUnit, formatSignalValue, kindKey, paramKey, parseParamValue, pointValue, pointsInOrder, validateSignalParams,
   volumeHasRange, type SignalPoint,
 } from "./signals";
 
@@ -74,7 +74,7 @@ describe("signal series", () => {
 
   it("the series reads in bucket order, whatever the API returned", () => {
     const later = { ...examplePoint, bucket_start: "2026-12-17T12:05:00Z" };
-    expect(seriesRows([later, examplePoint]).map((point) => point.bucket_start)).toEqual([examplePoint.bucket_start, later.bucket_start]);
+    expect(pointsInOrder([later, examplePoint]).map((point) => point.bucket_start)).toEqual([examplePoint.bucket_start, later.bucket_start]);
   });
 });
 

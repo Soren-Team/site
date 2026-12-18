@@ -153,7 +153,7 @@ export function evidenceKind(item: { kind: string; label: string }): { rule: str
   if (item.kind === "raw_log") return { key: "site.doctor.diagnosis.evidence.log" };
   // Consulta de leitura no destino (#40): o registro está lá, não no Doctor.
   if (item.kind === "enrichment") return { key: "site.doctor.diagnosis.evidence.lookup" };
-  // Evidência de sinal de métrica (entrega 7): a série vive no incidente, não num evento.
+  // Metric-signal evidence (delivery 7): the series lives in the incident, not in an event.
   if (item.kind === "signal") return { key: "site.doctor.diagnosis.evidence.signal" };
   return { key: "site.doctor.diagnosis.evidence.knowledge" };
 }

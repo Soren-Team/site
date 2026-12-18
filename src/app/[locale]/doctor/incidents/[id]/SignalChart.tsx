@@ -1,8 +1,8 @@
 import type { SignalPoint } from "@/modules/doctor/signals";
 
-/** The series chart as a simple SVG (no chart library): one line for the signal value, one
- * dashed line for the limit. The table of points next to it carries the same data as text,
- * so the screen never relies on color alone. */
+/** The chart of the series: a plain inline SVG, one line for the signal value and one dashed
+ * line for the limit. The table of points beside it repeats the same data as text, so the
+ * screen never relies on color alone. */
 export function SignalChart({ points, values, threshold, unit, axisLabel, limitText, summary, zeroNote }: {
   points: SignalPoint[];
   values: number[];
